@@ -70,3 +70,12 @@ input::-webkit-inner-spin-button {
 input[type=number] {
     -moz-appearance:textfield; /* Firefox */
 }
+
+.mdb tbody tr td {
+  text-align: center;
+  font-size: 14px;
+}
+.mdb thead {
+  text-align: center;
+  font-size: 16px;
+}

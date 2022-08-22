@@ -1,35 +1,24 @@
 
-import React, { useState, useEffect, useRef, useMemo, useCallback } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { useSelector } from "react-redux";
-import axios from "axios";
 import { makeDELETE, makeGET, makePATCH, makePOST } from "../../helpers/makeRequest";
-import Select from "react-select";
-import DataTable from 'react-data-table-component';
 import { conf } from '../../config/config'
 import 'react-phone-number-input/style.css'
 import Swal from "sweetalert2";
 import TextField from '@mui/material/TextField'
-import { Box } from "@mui/material/Box";
-
+import InputMask from 'react-input-mask'
+import MenuItem from '@mui/material/MenuItem';
+import { MDBDataTableV5 } from 'mdbreact';
+import { makeStyles } from "@material-ui/core/styles";
 export const InicioScreen = () => {
   const user = useSelector((state) => state.auth);
   useEffect(() => {
     getDatos();
+
   }, []);
   const [datos, setDatos] = useState([]);
-  const [selected, setSelected] = useState([])
-  const [toggleCleared, setToggleCleared] = useState(false);
 
-  const [desc, setDesc] = useState("");
-  const [fechaFin, setFechaFin] = useState("");
-  const [duracion, setDuracion] = useState("");
-  const [tempObj, setTemp] = useState(undefined);
   const [adding, setAdding] = useState(false);
-
-  const handleRowSelected = useCallback(state => {
-    console.log(state)
-    setSelected(state.selectedRows);
-  }, []);
 
   const [form, setForm] = useState({
     mx: undefined,
@@ -46,101 +35,85 @@ export const InicioScreen = () => {
     cotiza: undefined
   })
 
-  const customStyles = {
-    headRow: {
-      style: {
-        border: 'none',
-      },
-    },
-    headCells: {
-      style: {
-        color: '#202124',
-        fontSize: '14px',
-        fontWeight: "bolder"
-      },
-    },
-    rows: {
-      highlightOnHoverStyle: {
-        backgroundColor: 'rgb(230, 244, 244)',
-        borderBottomColor: '#FFFFFF',
-        borderRadius: '25px',
-        outline: '1px solid #FFFFFF',
-      },
-    },
-    pagination: {
-      style: {
-        border: 'none',
-      },
-    },
-  };
-
   const isLatitude = num => isFinite(num) && Math.abs(num) <= 90 && String(num).length != 0;
   const isLongitude = num => isFinite(num) && Math.abs(num) <= 180 && String(num).length != 0;
 
-  const contextActions = useMemo(() => {
-    const handleDelete = () => {
-      Swal.fire("Atención", "¿Estás seguro que quieres eliminar los registros seleccionados? " + selected.map(r => " " + r.name), "warning")
-        .then((result) => {
-          if (result.isConfirmed) {
-            deleteDatos(selected.map(r => r.id))
-            setToggleCleared(!toggleCleared)
-          }
-        })
-    };
-
-    const handleEdit = () => {
-      setForm({ ...selected[0], phone: String(selected[0].phone).replace(/\D/g, ""), phone2: String(selected[0].phone2).replace(/\D/g, "") })
-      setToggleCleared(!toggleCleared)
-      setFlag(true)
-      setAdding(true)
-    };
-
-    return (
-      <>
-        {selected.length == 1 &&
-          <button key="update" onClick={handleEdit} className="btn btn-sm btn-primary mr-1">
-            <i className="fas fa-edit"></i>
-          </button>
-        }
-        <button key="delete" onClick={handleDelete} className="btn btn-sm btn-danger">
-          <i className="fas fa-trash"></i>
-        </button>
-      </>
-    );
-  }, [datos, selected, toggleCleared]);
-
   const [flag, setFlag] = useState(false)
-  const columns = [
-    {
-      name: 'MX',
-      selector: row => row.mx,
-      sortable: true,
-    },
-    {
-      name: 'Name',
-      selector: row => row.name,
-      sortable: true,
-    },
-    {
-      name: 'State',
-      selector: row => row.state,
-      sortable: true,
-    },
-    {
-      name: 'Sitio',
-      selector: row => row.sitio,
-      sortable: true,
-    },
-  ];
 
-  const getDatos = async () => {
-    makeGET("locations").then(({ data }) => setDatos(data.datos)).catch((e) => console.log(e))
+  const handleEdit = (obj) => {
+    setForm({ ...obj, phone: String(obj.phone).replace(/\D/g, ""), phone2: String(obj.phone2).replace(/\D/g, "") })
+    setFlag(true)
+    setAdding(true)
   };
 
+  const getDatos = async () => {
+    makeGET("franchise/all/pakmail").then(({ data }) => {
+      data.forEach(element => {
+        element.buttons =
+          <div className="text-center">
+            <button key="update" onClick={e => { handleEdit(element) }} className="btn btn-sm btn-primary mr-1">
+              <i className="fas fa-edit"></i>
+            </button>
+            <button key="delete" onClick={e => { deleteDatos(element) }} className="btn btn-sm btn-danger">
+              <i className="fas fa-trash"></i>
+            </button>
+          </div>
+      });
+      const data_conf = {
+        columns: [
+          {
+            label: 'MX',
+            field: 'mx'
+          },
+          {
+            label: 'Name',
+            field: 'name',
+          },
+          {
+            label: 'State',
+            field: 'state',
+          },
+          {
+            label: 'Sitio',
+            field: 'sitio',
+          },
+          {
+            label: '',
+            field: 'buttons'
+          }
+        ],
+        rows: data
+      }
+      setDatos(data_conf)
+    }).catch((e) => {
+      
+      console.log(JSON.parse(JSON.stringify(e)).status)
+    })
+  };
+  const createPayload = (forms, clean = false) => {
+    let payload = {
+      ...forms,
+      phone: (forms.phone),
+      phone2: (forms.phone2),
+      lng: parseFloat(form.lng),
+      coll: "pakmail",
+      coordinates: [parseFloat(forms.lng), parseFloat(forms.lat)]
+    }
+    if (clean) {
+      delete payload.buttons
+      delete payload._id
+    }
+    return payload
+  }
   const createDatos = async () => {
-    makePOST("locations", { ...form, phone: formatPhone(form.phone), phone2: formatPhone(form.phone2) }).then((v) => {
+    const payload = createPayload(form)
+    console.log(payload)
+    makePOST("franchise/create", payload).then((v) => {
+      console.log(v)
       getDatos()
       resetForm()
+      setFlag(false)
+      setAdding(false)
       Swal.fire("Éxito!", "Registro agregado", "success")
     }).catch((c) => {
       Swal.fire("Error", "Ocurrió un error", "error")
@@ -154,29 +127,34 @@ export const InicioScreen = () => {
         form[key] = [undefined, undefined]
       }
     })
-    console.log(form)
   }
 
   const updateDatos = async (val) => {
-    makePATCH("locations", { ...form, phone: formatPhone(form.phone), phone2: formatPhone(form.phone2) }).then((v) => {
+    makePATCH("franchise/update", createPayload(form, true)).then((v) => {
       getDatos()
       setFlag(false)
       setAdding(false)
       resetForm()
-      Swal.fire("Éxito!", "Registro agregado", "success")
+      Swal.fire("Éxito!", "Registro actualizado", "success")
     }).catch((c) => {
+      console.log(c)
       Swal.fire("Error", "Ocurrió un error", "error")
     })
   };
 
   const deleteDatos = async (val) => {
-    makeDELETE("locations", { ids: val }).then((v) => {
-      getDatos()
-      setSelected([])
-      Swal.fire("Éxito!", "Borrado completado", "success")
-    }).catch((c) => {
-      Swal.fire("Error", "Ocurrió un error", "error")
-    })
+    Swal.fire("Atención", "¿Estás seguro que quieres eliminar los registros seleccionados? " + val.name, "warning")
+      .then((result) => {
+        if (result.isConfirmed) {
+          console.log(val.mx)
+          makeDELETE("franchise/delete", { mx: val.mx, coll: "pakmail" }).then((v) => {
+            getDatos()
+            Swal.fire("Éxito!", "Borrado completado", "success")
+          }).catch((c) => {
+            Swal.fire("Error", "Ocurrió un error", "error")
+          })
+        }
+      })
   };
 
   const formatPhone = (phoneNumberString) => {
@@ -198,16 +176,9 @@ export const InicioScreen = () => {
     return false
   }
 
-  const resetValues = () => {
-    setDesc("");
-    setFechaFin("");
-    setDuracion("");
-  };
 
   const toggleAdd = () => {
-    setTemp(undefined);
     setAdding(true);
-    resetValues();
   };
 
   const validateEmail = (email) => {
@@ -217,7 +188,13 @@ export const InicioScreen = () => {
         /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
       );
   };
-
+  const returnNumbers = (str, key) => {
+    let aux = { ...form }
+    if (/^[+-]?\d*(?:[.,]\d*)?$/.test(str)) {
+      aux[key] = str
+      setForm({ ...aux })
+    }
+  }
   const undReturn = (val) => {
     if (val == undefined) {
       return ""
@@ -226,9 +203,7 @@ export const InicioScreen = () => {
   }
 
   const toggleClose = () => {
-    setTemp(undefined);
     setAdding(false);
-    resetValues();
   };
 
   const checkForm = () => {
@@ -244,7 +219,7 @@ export const InicioScreen = () => {
     <>
       <div className="card m-3">
         <h5 className="card-header d-flex justify-content-between align-items-center">
-          PakMail
+          Franquicias
           {adding ? (
             <button
               type="button"
@@ -270,31 +245,12 @@ export const InicioScreen = () => {
         </h5>
         {adding && (
           <div className="card-body row">
-            <div className="col-12 col-lg-6 text-center mb-3">
-              {/* <div className="input-group input-group-sm p-0 m-0">
-                <div className="input-group-prepend" style={{ width: '25%' }}>
-                  <span className="input-group-text w-100">MX</span>
-                </div>
-                <input
-                  type="text"
-                  className="form-control form-control-sm"
-                  onChange={(e) => {
-                    setForm({ ...form, mx: e.target.value })
-                  }}
-                  value={undReturn(form.mx)}
-                  autoComplete="off"
-                  placeholder="MX248"
-                  required
-                />
-
-              </div>
-              {(form.mx?.length == 0 && form.mx != undefined) &&
-                <small style={{ fontSize: '12px', fontWeight: 'bolder', color: 'red' }}>El campo mx es requerido</small>
-              } */}
+            <div className={"col-12 col-lg-6 text-center" + (!(form.mx?.length == 0 && form.mx != undefined) && ' mb-3')}>
               <TextField
                 type="text"
-                className="form-control form-control-sm"
+                fullWidth
                 size="small"
+                sx={{ input: { backgroundColor: "whitesmoke", borderRadius: '2px' } }}
                 onChange={(e) => {
                   setForm({ ...form, mx: e.target.value })
                 }}
@@ -304,12 +260,15 @@ export const InicioScreen = () => {
                 placeholder="MX248"
                 required
                 variant="outlined"
+                error={(form.mx?.length == 0 && form.mx != undefined)}
+                helperText={(form.mx?.length == 0 && form.mx != undefined) && "El campo MX es obligatorio"}
+                style={{ marginBottom: (form.mx?.length == 0 && form.mx != undefined) && '5px' }}
               />
             </div>
-            <div className="col-12 col-lg-6 text-center mb-3">
+            <div className={"col-12 col-lg-6 text-center" + (!(form.name?.length == 0 && form.name != undefined) && ' mb-3')}>
               <TextField
                 type="text"
-                className="form-control form-control-sm"
+                fullWidth
                 onChange={(e) => {
                   setForm({ ...form, name: e.target.value })
                 }}
@@ -318,74 +277,44 @@ export const InicioScreen = () => {
                 placeholder="PakMail..."
                 required
                 size="small"
+                sx={{ input: { backgroundColor: "whitesmoke", borderRadius: '2px' } }}
                 variant="outlined"
                 label="Name"
+                error={(form.name?.length == 0 && form.name != undefined)}
+                helperText={(form.name?.length == 0 && form.name != undefined) && "El campo name es obligatorio"}
+                style={{ marginBottom: (form.name?.length == 0 && form.name != undefined) && '5px' }}
               />
-              {/* <div className="input-group input-group-sm">
-                <div className="input-group-prepend" style={{ width: '25%' }}>
-                  <span className="input-group-text w-100">Name</span>
-                </div>
-                <input
-                  type="text"
-                  className="form-control form-control-sm"
-                  onChange={(e) => {
-                    setForm({ ...form, name: e.target.value })
-                  }}
-                  value={undReturn(form.name)}
-                  autoComplete="off"
-                  placeholder="PakMail..."
-                  required
-                />
-              </div>
-              {(form.name?.length == 0 && form.name != undefined) &&
-                <small style={{ fontSize: '12px', fontWeight: 'bolder', color: 'red' }}>El campo name es requerido</small>
-              } */}
             </div>
-            <div className="col-12 col-lg-6 text-center mb-3">
-              <div className="input-group input-group-sm">
-                {/* <div className="input-group-prepend" style={{ width: '25%' }}>
-                  <span className="input-group-text w-100">State</span>
-                </div> */}
-                <div className="react-select form-control p-0 h-100">
-                  <Select
-                    options={conf.states.map(r => { return { value: r.name, label: r.name } })}
-                    value={{ value: undReturn(form.state), label: undReturn(form.state) }}
-                    autoFocus={false}
-                    isSearchable={true}
-                    onChange={(e) => {
-                      setForm({ ...form, state: e.value })
-                    }}
-                    placeholder={"State..."}
-                  />
-                </div>
-              </div>
-              {(form.state?.length == 0 && form.state != undefined) &&
-                <small style={{ fontSize: '12px', fontWeight: 'bolder', color: 'red' }}>El state es requerido</small>
-              }
+            <div className={"col-12 col-lg-6 text-center" + (!(form.state?.length == 0 && form.state != undefined) && ' mb-3')}>
+              <TextField
+                id="outlined-select-currency"
+                select
+                label="State"
+                autoComplete="off"
+                placeholder="Estado"
+                fullWidth
+                sx={{ boxShadow: { backgroundColor: "whitesmoke", borderRadius: '2px' } }}
+                value={undReturn(form.state)}
+                onChange={(e) => {
+                  setForm({ ...form, state: e.target.value })
+                }}
+                error={(form.state?.length == 0 && form.state != undefined)}
+                helperText={(form.state?.length == 0 && form.state != undefined) && "El state es requerido"}
+                size="small"
+                variant="outlined"
+                style={{ marginBottom: (form.state?.length == 0 && form.state != undefined) && '5px' }}
+              >
+                {conf.states.map((r) => (
+                  <MenuItem key={r.name} value={r.name}>
+                    {r.name}
+                  </MenuItem>
+                ))}
+              </TextField>
             </div>
-            <div className="col-12 col-lg-6 text-center mb-3">
-              {/* <div className="input-group input-group-sm">
-                <div className="input-group-prepend" style={{ width: '25%' }}>
-                  <span className="input-group-text w-100">Email</span>
-                </div>
-                <input
-                  type="email"
-                  className="form-control form-control-sm"
-                  onChange={(e) => {
-                    setForm({ ...form, email: e.target.value })
-                  }}
-                  value={undReturn(form.email)}
-                  autoComplete="off"
-                  placeholder="pakmail@..."
-                  required
-                />
-              </div>
-              {(!validateEmail(form.email) && form.email != undefined) &&
-                <small style={{ fontSize: '12px', fontWeight: 'bolder', color: 'red' }}>Formato de email no válido</small>
-              } */}
+            <div className={"col-12 col-lg-6 text-center" + (!(!validateEmail(form.email) && form.email != undefined) && ' mb-3')}>
               <TextField
                 type="email"
-                className="form-control form-control-sm"
+                fullWidth
                 onChange={(e) => {
                   setForm({ ...form, email: e.target.value })
                 }}
@@ -398,199 +327,162 @@ export const InicioScreen = () => {
                 size="small"
                 variant="outlined"
                 label="Email"
-                style={{marginBottom: (!validateEmail(form.email) && form.email != undefined) && '15px'}}
+                sx={{ input: { backgroundColor: "whitesmoke", borderRadius: '2px' } }}
+                style={{ marginBottom: (!validateEmail(form.email) && form.email != undefined) && '5px' }}
               />
             </div>
-            <div className="col-12 text-center mb-3">
-              {/* <div className="input-group input-group-sm">
-                <div className="input-group-prepend" style={{ width: '12.5%' }}>
-                  <span className="input-group-text w-100">Address</span>
-                </div>
-                <textarea
-                  type="text"
-                  rows="1"
-                  className="form-control form-control-sm"
-                  style={{ resize: "none" }}
-                  onChange={(e) => {
-                    setForm({ ...form, address: e.target.value })
-                  }}
-                  value={undReturn(form.address)}
-                  autoComplete="off"
-                  placeholder="Calle #1 Colonia, Ciudad, Estado, CP"
-                  required
-                />
-              </div>
-              {(form.address?.length == 0 && form.address != undefined) &&
-                <small style={{ fontSize: '12px', fontWeight: 'bolder', color: 'red' }}>El campo address es requerido</small>
-              } */}
+            <div className={"col-12 text-center" + (!(form.address?.length == 0 && form.address != undefined) && ' mb-3')}>
               <TextField
-                  type="text"
-                  rows="1"
-                  className="form-control form-control-sm"
-                  onChange={(e) => {
-                    setForm({ ...form, address: e.target.value })
-                  }}
-                  value={undReturn(form.address)}
-                  autoComplete="off"
-                  placeholder="Calle #1 Colonia, Ciudad, Estado, CP"
-                  required
-                  multiline
-                  error={(form.address?.length == 0 && form.address != undefined)}
-                  helperText={(form.address?.length == 0 && form.address != undefined) && "El campo address es requerido"}
-                  size="small"
-                  variant="outlined"
-                  label="Address"
-                  style={{ marginBottom: (form.address?.length == 0 && form.address != undefined) && '15px' }}
-                />
+                type="text"
+                rows="1"
+                fullWidth
+                onChange={(e) => {
+                  setForm({ ...form, address: e.target.value })
+                }}
+                value={undReturn(form.address)}
+                autoComplete="off"
+                placeholder="Calle #1 Colonia, Ciudad, Estado, CP"
+                required
+                error={(form.address?.length == 0 && form.address != undefined)}
+                helperText={(form.address?.length == 0 && form.address != undefined) && "El campo address es requerido"}
+                size="small"
+                variant="outlined"
+                sx={{ input: { backgroundColor: "whitesmoke", borderRadius: '2px' } }}
+                label="Address"
+                style={{ marginBottom: (form.address?.length == 0 && form.address != undefined) && '5px' }}
+              />
             </div>
-            <div className="col-12 col-lg-6 text-center mb-3">
-              <div className="input-group input-group-sm">
-                <div className="input-group-prepend" style={{ width: '25%' }}>
-                  <span className="input-group-text w-100">Phone</span>
-                </div>
-                <input
-                  type={form.phone?.length < 10 ? "number" : "text"}
-                  className="form-control form-control-sm"
-                  onChange={(e) => {
-                    setForm({ ...form, phone: String(e.target.value).substring(0, 12) })
-                  }}
-                  maxLength="12"
-                  value={form.phone?.length < 10 ? form.phone : (form.phone?.length == 10 ?
-                    formatPhone(form.phone) : String(form.phone).replace(/\D/g, ""))}
+            <div className={"col-12 col-lg-6 text-center" + (!(!checkPhone(form.phone) && form.phone != undefined) && ' mb-3')}>
+              <InputMask
+                mask="999 999 9999"
+                value={undReturn(form.phone)}
+                disabled={false}
+                maskChar=" "
+                onChange={(e) => {
+                  setForm({ ...form, phone: (e.target.value) })
+                }}
+              >
+                {() => <TextField
+                  type="text"
                   autoComplete="off"
                   placeholder="555 555 5555"
                   required
-                />
-                {/* <Input
-                    value={form.phone}
-                    onChange={(e) => { setForm({ ...form, phone: e }) }}
-                    inputComponent={() =>
-                      <input
-                        type="text"
-                        className="form-control form-control-sm"
-                        onChange={(e) => {
-                          setForm({ ...form, phone2: String(e.target.value).substring(0, 14) })
-                        }}
-                        pattern="^[0-9]*$"
-                        value={formatPhone(form.phone2)}
-                        autoComplete="off"
-                        required
-                      />
-                    }
-                  /> */}
-              </div>
-              {(!checkPhone(form.phone) && form.phone != undefined) &&
-                <small style={{ fontSize: '12px', fontWeight: 'bolder', color: 'red' }}>Formato de phone no válido</small>
-              }
+                  sx={{ input: { backgroundColor: "whitesmoke", borderRadius: '2px' } }}
+                  fullWidth
+                  error={(!checkPhone(form.phone) && form.phone != undefined)}
+                  helperText={(!checkPhone(form.phone) && form.phone != undefined) && "Debe tener 10 números"}
+                  size="small"
+                  variant="outlined"
+                  label="Phone"
+                  style={{ marginBottom: (!checkPhone(form.phone) && form.phone != undefined) && '5px' }} />}
+              </InputMask>
             </div>
-            <div className="col-12 col-lg-6 text-center mb-3">
-              <div className="input-group input-group-sm">
-                <div className="input-group-prepend" style={{ width: '25%' }}>
-                  <span className="input-group-text w-100">Phone 2</span>
-                </div>
-                <input
-                  type={form.phone2?.length < 10 ? "number" : "text"}
-                  className="form-control form-control-sm"
-                  onChange={(e) => {
-                    setForm({ ...form, phone2: String(e.target.value).substring(0, 12) })
-                  }}
-                  maxLength="12"
-                  value={form.phone2?.length < 10 ? form.phone2 : (form.phone2?.length == 10 ?
-                    formatPhone(form.phone2) : String(form.phone2).replace(/\D/g, ""))}
+            <div className={"col-12 col-lg-6 text-center" + (!(!checkPhone(form.phone2) && form.phone2 != undefined) && ' mb-3')}>
+              <InputMask
+                mask="999 999 9999"
+                value={undReturn(form.phone2)}
+                disabled={false}
+                maskChar=" "
+                onChange={(e) => {
+                  setForm({ ...form, phone2: (e.target.value) })
+                }}
+              >
+                {() => <TextField
+                  type="text"
                   autoComplete="off"
                   placeholder="444 444 4444"
                   required
-                />
-              </div>
-              {(!checkPhone(form.phone2) && form.phone2 != undefined) &&
-                <small style={{ fontSize: '12px', fontWeight: 'bolder', color: 'red' }}>Formato de phone2 no válido</small>
-              }
+                  sx={{ input: { backgroundColor: "whitesmoke", borderRadius: '2px' } }}
+                  fullWidth
+                  error={(!checkPhone(form.phone2) && form.phone2 != undefined)}
+                  helperText={(!checkPhone(form.phone2) && form.phone2 != undefined) && "Debe tener 10 números"}
+                  size="small"
+                  variant="outlined"
+                  label="Phone 2"
+                  style={{ marginBottom: (!checkPhone(form.phone2) && form.phone2 != undefined) && '5px' }} />}
+              </InputMask>
             </div>
-            <div className="col-12 col-lg-6 text-center mb-3">
-              <div className="input-group input-group-sm">
-                <div className="input-group-prepend" style={{ width: '25%' }}>
-                  <span className="input-group-text w-100">Lat</span>
-                </div>
-                <input
-                  type="number"
-                  step={0.000001}
-                  className="form-control form-control-sm"
-                  onChange={(e) => {
-                    setForm({ ...form, lat: e.target.value })
-                  }}
-                  value={undReturn(form.lat)}
-                  autoComplete="off"
-                  placeholder="19.5..."
-                  required
-                />
-              </div>
-              {(!(isLatitude(form.lat)) && form.lat != undefined) &&
-                <small style={{ fontSize: '12px', fontWeight: 'bolder', color: 'red' }}>La lat es inválida</small>
-              }
+            <div className={"col-12 col-lg-6 text-center" + (!(!(isLatitude(form.lat)) && form.lat != undefined) && ' mb-3')}>
+              <TextField
+                type="text"
+                step={0.000001}
+                fullWidth
+                onChange={(e) => {
+                  returnNumbers(String(e.target.value), "lat")
+                }}
+                value={undReturn(form.lat)}
+                autoComplete="off"
+                placeholder="19.5..."
+                required
+                sx={{ input: { backgroundColor: "whitesmoke", borderRadius: '2px' } }}
+                error={(!(isLatitude(form.lat)) && form.lat != undefined)}
+                helperText={(!(isLatitude(form.lat)) && form.lat != undefined) && "Debe ser numérico entre -90 y 90."}
+                size="small"
+                variant="outlined"
+                label="Lat"
+                style={{ marginBottom: (!(isLatitude(form.lat)) && form.lat != undefined) && '5px' }}
+              />
             </div>
-            <div className="col-12 col-lg-6 text-center mb-3">
-              <div className="input-group input-group-sm">
-                <div className="input-group-prepend" style={{ width: '25%' }}>
-                  <span className="input-group-text w-100">Lng</span>
-                </div>
-                <input
-                  type="number"
-                  step={0.000001}
-                  className="form-control form-control-sm"
-                  onChange={(e) => {
-                    setForm({ ...form, lng: e.target.value })
-                  }}
-                  value={undReturn(form.lng)}
-                  autoComplete="off"
-                  placeholder="19.5..."
-                  required
-                />
-              </div>
-              {(!(isLongitude(form.lng)) && form.lng != undefined) &&
-                <small style={{ fontSize: '12px', fontWeight: 'bolder', color: 'red' }}>La lng es inválida</small>
-              }
+            <div className={"col-12 col-lg-6 text-center" + (!(!(isLongitude(form.lng)) && form.lng != undefined) && ' mb-3')}>
+              <TextField
+                type="text"
+                step={0.000001}
+                fullWidth
+                onChange={(e) => {
+                  returnNumbers(String(e.target.value), "lng")
+                }}
+                value={undReturn(form.lng)}
+                autoComplete="off"
+                placeholder="19.5..."
+                required
+                sx={{ input: { backgroundColor: "whitesmoke", borderRadius: '2px' } }}
+                error={(!(isLongitude(form.lng)) && form.lng != undefined)}
+                helperText={(!(isLongitude(form.lng)) && form.lng != undefined) && "Debe ser numérico entre -180 y 180."}
+                size="small"
+                variant="outlined"
+                label="Lng"
+                style={{ marginBottom: (!(isLongitude(form.lng)) && form.lng != undefined) && '5px' }}
+              />
             </div>
-            <div className="col-12 col-lg-6 text-center mb-3">
-              <div className="input-group input-group-sm">
-                <div className="input-group-prepend" style={{ width: '25%' }}>
-                  <span className="input-group-text w-100">Sitio</span>
-                </div>
-                <input
-                  type="text"
-                  className="form-control form-control-sm"
-                  onChange={(e) => {
-                    setForm({ ...form, sitio: e.target.value })
-                  }}
-                  value={undReturn(form.sitio)}
-                  autoComplete="off"
-                  placeholder="pakmail.com"
-                  required
-                />
-              </div>
-              {(form.sitio?.length == 0 && form.sitio != undefined) &&
-                <small style={{ fontSize: '12px', fontWeight: 'bolder', color: 'red' }}>El sitio es requerido</small>
-              }
+            <div className={"col-12 col-lg-6 text-center" + (!(form.sitio?.length == 0 && form.sitio != undefined) && ' mb-3')}>
+              <TextField
+                type="text"
+                fullWidth
+                onChange={(e) => {
+                  setForm({ ...form, sitio: e.target.value })
+                }}
+                value={undReturn(form.sitio)}
+                autoComplete="off"
+                placeholder="pakmail.com"
+                required
+                sx={{ input: { backgroundColor: "whitesmoke", borderRadius: '2px' } }}
+                error={(form.sitio?.length == 0 && form.sitio != undefined)}
+                helperText={(form.sitio?.length == 0 && form.sitio != undefined) && "El sitio es requerido"}
+                size="small"
+                variant="outlined"
+                label="Sitio"
+                style={{ marginBottom: (form.sitio?.length == 0 && form.sitio != undefined) && '5px' }}
+              />
             </div>
-            <div className="col-12 col-lg-6 text-center mb-3">
-              <div className="input-group input-group-sm">
-                <div className="input-group-prepend" style={{ width: '25%' }}>
-                  <span className="input-group-text w-100">Cotiza</span>
-                </div>
-                <input
-                  type="text"
-                  className="form-control form-control-sm"
-                  onChange={(e) => {
-                    setForm({ ...form, cotiza: e.target.value })
-                  }}
-                  value={undReturn(form.cotiza)}
-                  autoComplete="off"
-                  placeholder="pakmail.com/cotiza"
-                  required
-                />
-              </div>
-              {(form.cotiza?.length == 0 && form.cotiza != undefined) &&
-                <small style={{ fontSize: '12px', fontWeight: 'bolder', color: 'red' }}>El campo cotiza es requerido</small>
-              }
+            <div className={"col-12 col-lg-6 text-center" + (!(form.cotiza?.length == 0 && form.cotiza != undefined) && ' mb-3')}>
+              <TextField
+                type="text"
+                fullWidth
+                onChange={(e) => {
+                  setForm({ ...form, cotiza: e.target.value })
+                }}
+                value={undReturn(form.cotiza)}
+                autoComplete="off"
+                placeholder="pakmail.com/cotiza"
+                required
+                sx={{ input: { backgroundColor: "whitesmoke", borderRadius: '2px' } }}
+                error={(form.cotiza?.length == 0 && form.cotiza != undefined)}
+                helperText={(form.cotiza?.length == 0 && form.cotiza != undefined) && "El campo cotiza es requerido"}
+                size="small"
+                variant="outlined"
+                label="Cotiza"
+                style={{ marginBottom: (form.cotiza?.length == 0 && form.cotiza != undefined) && '5px' }}
+              />
             </div>
             <div className="col-12 text-center mt-2">
               <button
@@ -609,19 +501,26 @@ export const InicioScreen = () => {
             </div>
           </div>
         )}
-        <div className="card-body row m-0 pt-0 pb-0 pl-1 pr-1">
-          <div className="col-12 m-0 p-0">
-            <DataTable
-              title="Sucursales"
-              columns={columns}
-              data={datos}
-              selectableRows
-              customStyles={customStyles}
-              contextActions={contextActions}
-              onSelectedRowsChange={handleRowSelected}
-              clearSelectedRows={toggleCleared}
-              pagination
+        <div className="card-body row">
+          <div className="col-12">
+            <MDBDataTableV5
+              striped
+              responsiveSm
               responsive
+              responsiveMd
+              responsiveLg
+              responsiveXl
+              hover
+              entriesLabel="Por página"
+              pagingTop
+              infoLabel={["Página", " - ", "de", "registros"]}
+              paginationLabel={["Anterior", "Siguiente"]}
+              searchLabel="Buscar..."
+              className="mdb"
+              searchTop
+              searchBottom={false}
+              noBottomColumns
+              data={datos}
             />
           </div>
         </div>

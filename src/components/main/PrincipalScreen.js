@@ -4,14 +4,20 @@ import { InicioScreen } from './InicioScreen';
 import { startLogout } from '../../actions/auth';
 import { useSelector, useDispatch } from 'react-redux';
 import { Navbar, Container, Nav } from 'react-bootstrap';
+import { LogScreen } from './LogScreen';
 export const PrincipalScreen = () => {
     const { actualPage } = useParams()
     const dispatch = useDispatch();
     const handleLogout = () => {
         dispatch(startLogout())
     }
+    const history = useHistory()
     const user = useSelector(state => state.auth);
     const [page, setPage] = useState(actualPage == ':actualPage' ? 'inicio' : actualPage)
+    const handleChangeOfRoute = (route) => {
+        setPage(route)
+        history.push('/' + route)
+    }
     useEffect(() => {
         console.log(user)
     }, [])
@@ -20,10 +26,15 @@ export const PrincipalScreen = () => {
             <Navbar expand="lg" bg="dark" variant="dark">
                 <Container>
                     <Navbar.Toggle aria-controls="basic-navbar-nav" />
+                    <Navbar.Brand onClick={() => handleChangeOfRoute('inicio')} href="#">
+                        <span className="text-light">Inicio</span>
+                    </Navbar.Brand>
                     <Navbar.Collapse id="basic-navbar-nav">
-                        <Navbar.Text>
-                            {user?.name}
-                        </Navbar.Text>
+                        <Nav>
+                            <Nav.Link onClick={() => handleChangeOfRoute('log')}>
+                                <span className="text-light">Log <i className="fas fa-clipboard-list"></i></span>
+                            </Nav.Link>
+                        </Nav>
                     </Navbar.Collapse>
                     <Navbar.Collapse className="justify-content-end">
                         <Nav>
@@ -37,6 +48,10 @@ export const PrincipalScreen = () => {
             {
                 (page == 'inicio') &&
                 <InicioScreen />
+            }
+            {
+                (page == 'log') &&
+                <LogScreen />
             }
         </>
     )

@@ -1,5 +1,5 @@
 export const conf = {
-    apiURL: "http://localhost:8000/",
+    apiURL: "http://34.136.115.149/",
     states: [
         {
             "name": "Distrito Federal",

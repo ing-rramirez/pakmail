@@ -1,0 +1,96 @@
+
+import React, { useState, useEffect, useMemo } from "react";
+import { useSelector } from "react-redux";
+import { makeGET } from "../../helpers/makeRequest";
+import 'react-phone-number-input/style.css'
+import { MDBDataTableV5 } from 'mdbreact';
+import TextField from '@mui/material/TextField'
+export const LogScreen = () => {
+  const user = useSelector((state) => state.auth);
+  useEffect(() => {
+    getDatos();
+
+  }, []);
+  const [datos, setDatos] = useState([]);
+  const [search, setSearch] = useState("")
+  const getDatos = async () => {
+    makeGET("log/get").then(({ data }) => {
+      data.sort((a, b) => new Date(b.created) - new Date(a.created))
+      const data_conf = {
+        columns: [
+          {
+            label: 'Nombre',
+            field: 'name',
+          },
+          {
+            label: 'Franquicia',
+            field: 'franchise',
+          },
+          {
+            label: 'Acción',
+            field: 'action',
+          },
+          {
+            label: 'Creado',
+            field: 'created',
+          }
+        ],
+        rows: data
+      }
+      setDatos(data_conf)
+    }).catch((e) => {
+
+      console.log(JSON.parse(JSON.stringify(e)).status)
+    })
+  };
+
+
+  return (
+    <>
+      <div className="card m-3">
+        <h5 className="card-header d-flex justify-content-between align-items-center">
+          Log
+        </h5>
+        <div className="card-body row">
+          <div className={"col-12 text-center mb-3"}>
+            <TextField
+              type="text"
+              fullWidth
+              size="small"
+              sx={{ input: { backgroundColor: "whitesmoke", borderRadius: '2px' } }}
+              onChange={(e) => {
+                setSearch(e.target.value)
+              }}
+              value={search}
+              label="Buscar..."
+              autoComplete="off"
+              variant="outlined"
+            />
+          </div>
+          <div className="col-12">
+            <MDBDataTableV5
+              striped
+              responsiveSm
+              responsive
+              responsiveMd
+              responsiveLg
+              responsiveXl
+              hover
+              entriesLabel="Por página"
+              pagingTop
+              infoLabel={["Página", " - ", "de", "registros"]}
+              paginationLabel={["Anterior", "Siguiente"]}
+              searchLabel="Buscar..."
+              className="mdb"
+              searchTop
+              searching={false}
+              searchBottom={false}
+              noBottomColumns
+              data={datos}
+            />
+          </div>
+        </div>
+      </div>
+    </>
+  );
+};

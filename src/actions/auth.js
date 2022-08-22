@@ -3,22 +3,24 @@ import { BehaviorSubject } from 'rxjs';
 import { types } from '../types/types';
 import { startLoading, finishLoading } from './ui';
 import { makePOST } from '../helpers/makeRequest';
-const tokenSubject = new BehaviorSubject((localStorage.getItem('token')));
+export const tokenSubject = new BehaviorSubject((localStorage.getItem('token')));
 
 export const token = tokenSubject.asObservable()
 
-export const startLoginEmailPassword = (email, password) => {
+export const startLoginEmailPassword = (username, password) => {
     return (dispatch) => {
 
         dispatch(startLoading());
 
-        return makePOST("api/login", { email, password })
+        return makePOST("auth", { username, password })
             .then(({ data }) => {
                 console.log(data)
-                dispatch(login(data.token, data.nombre, email));
-                localStorage.setItem('email', email)
-                localStorage.setItem('token', data.token)
-                tokenSubject.next(data.token)
+                dispatch(login(data.access_token, data.name, username));
+                localStorage.setItem('email', username)
+                localStorage.setItem('token', "JWT "+ data.access_token)
+                localStorage.setItem('idRol', data.idRol)
+                localStorage.setItem('idUser', data.idUser)
+                tokenSubject.next("JWT "+ data.access_token)
                 dispatch(finishLoading());
             })
             .catch(e => {
