@@ -14,5 +14,5 @@ COPY --from=react-build /app/build /usr/share/nginx/html
 ENV PORT 8081
 ENV HOST 0.0.0.0
 EXPOSE 8081
-EXPOSE 81
+EXPOSE 80
 CMD sh -c "envsubst '\$PORT' < /etc/nginx/conf.d/configfile.template > /etc/nginx/conf.d/default.conf && nginx -g 'daemon off;'"
