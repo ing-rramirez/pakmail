@@ -103,6 +103,7 @@ export const InicioScreen = () => {
       delete payload.buttons
       delete payload._id
     }
+    console.log(payload)
     return payload
   }
   const createDatos = async () => {
@@ -128,9 +129,13 @@ export const InicioScreen = () => {
       }
     })
   }
-
+  useEffect(() => {
+    console.log(flag)
+  }, [flag]);
   const updateDatos = async (val) => {
+
     makePATCH("franchise/update", createPayload(form, true)).then((v) => {
+      console.log(v)
       getDatos()
       setFlag(false)
       setAdding(false)
@@ -178,6 +183,7 @@ export const InicioScreen = () => {
 
 
   const toggleAdd = () => {
+    setFlag(false)
     setAdding(true);
   };
 
@@ -227,6 +233,7 @@ export const InicioScreen = () => {
               onClick={() => {
                 toggleClose()
                 if (flag) {
+                  setFlag(false)
                   resetForm()
                 }
               }}
@@ -258,6 +265,7 @@ export const InicioScreen = () => {
                 label="MX"
                 autoComplete="off"
                 placeholder="MX248"
+                //disabled={flag}
                 required
                 variant="outlined"
                 error={(form.mx?.length == 0 && form.mx != undefined)}

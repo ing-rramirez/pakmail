@@ -45,16 +45,15 @@ const sec = async (request) => {
         let response = await request
         return response
     } catch (e) {
-        const err = JSON.parse(JSON.stringify(e))
-        console.log(err)
-        if (err.status == 401) {
+        const err = e.response || JSON.parse(JSON.stringify(e))
+        console.log(e)
+        if (err.data.error == "Invalid token" || err.data.error == "Authorization Required") {
             localStorage.removeItem('email')
             localStorage.removeItem('token')
             localStorage.removeItem('idRol')
             localStorage.removeItem('idUser')
             tokenSubject.next(null)
             window.location.reload(false);
-
         }
         throw e
     }

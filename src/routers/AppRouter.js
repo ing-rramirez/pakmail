@@ -30,7 +30,6 @@ export const AppRouter = () => {
             } else {
                 setIsLoggedIn(false);
             }
-            console.log(x || "ol")
             setChecking(false);
         });
     }, [dispatch, setChecking, setIsLoggedIn])

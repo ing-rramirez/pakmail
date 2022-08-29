@@ -44,6 +44,37 @@ export const LogScreen = () => {
     })
   };
 
+  const searchDatos = async () => {
+    makeGET("log/search", { word: search }).then(({ data }) => {
+      data.sort((a, b) => new Date(b.created) - new Date(a.created))
+      const data_conf = {
+        columns: [
+          {
+            label: 'Nombre',
+            field: 'name',
+          },
+          {
+            label: 'Franquicia',
+            field: 'franchise',
+          },
+          {
+            label: 'Acción',
+            field: 'action',
+          },
+          {
+            label: 'Creado',
+            field: 'created',
+          }
+        ],
+        rows: data
+      }
+      setDatos(data_conf)
+    }).catch((e) => {
+
+      console.log(JSON.parse(JSON.stringify(e)).status)
+    })
+  };
+
 
   return (
     <>
@@ -52,7 +83,7 @@ export const LogScreen = () => {
           Log
         </h5>
         <div className="card-body row">
-          <div className={"col-12 text-center mb-3"}>
+          {/* <div className={"col-12 col-lg-9 text-center mb-3"}>
             <TextField
               type="text"
               fullWidth
@@ -67,6 +98,21 @@ export const LogScreen = () => {
               variant="outlined"
             />
           </div>
+          <div className="col-12 col-lg-3 text-center mb-3">
+            <button
+              type="button"
+              className={"btn btn-large btn-primary"}
+              onClick={searchDatos}
+              disabled={String(search).length == 0}
+              style={{
+                paddingLeft: "2.5rem",
+                paddingRight: "2.5rem",
+                fontSize: "18px",
+              }}
+            >
+              Buscar
+            </button>
+          </div> */}
           <div className="col-12">
             <MDBDataTableV5
               striped
@@ -83,7 +129,7 @@ export const LogScreen = () => {
               searchLabel="Buscar..."
               className="mdb"
               searchTop
-              searching={false}
+              searching={true}
               searchBottom={false}
               noBottomColumns
               data={datos}

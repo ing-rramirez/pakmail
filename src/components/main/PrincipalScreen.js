@@ -5,6 +5,7 @@ import { startLogout } from '../../actions/auth';
 import { useSelector, useDispatch } from 'react-redux';
 import { Navbar, Container, Nav } from 'react-bootstrap';
 import { LogScreen } from './LogScreen';
+import { UsuarioScreen } from './UsuarioScreen';
 export const PrincipalScreen = () => {
     const { actualPage } = useParams()
     const dispatch = useDispatch();
@@ -18,9 +19,7 @@ export const PrincipalScreen = () => {
         setPage(route)
         history.push('/' + route)
     }
-    useEffect(() => {
-        console.log(user)
-    }, [])
+    
     return (
         <>
             <Navbar expand="lg" bg="dark" variant="dark">
@@ -33,6 +32,11 @@ export const PrincipalScreen = () => {
                         <Nav>
                             <Nav.Link onClick={() => handleChangeOfRoute('log')}>
                                 <span className="text-light">Log <i className="fas fa-clipboard-list"></i></span>
+                            </Nav.Link>
+                        </Nav>
+                        <Nav>
+                            <Nav.Link onClick={() => handleChangeOfRoute('user')}>
+                                <span className="text-light">Usuarios <i className="fas fa-users"></i></span>
                             </Nav.Link>
                         </Nav>
                     </Navbar.Collapse>
@@ -52,6 +56,10 @@ export const PrincipalScreen = () => {
             {
                 (page == 'log') &&
                 <LogScreen />
+            }
+            {
+                (page == 'user') &&
+                <UsuarioScreen />
             }
         </>
     )
