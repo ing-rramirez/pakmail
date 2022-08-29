@@ -8,4 +8,4 @@ services:
       context: .
       dockerfile: dockerfile
     ports:
-      - '8080:80'
+      - '1337:80'
