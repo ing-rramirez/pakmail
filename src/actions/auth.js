@@ -3,24 +3,29 @@ import { BehaviorSubject } from 'rxjs';
 import { types } from '../types/types';
 import { startLoading, finishLoading } from './ui';
 import { makePOST } from '../helpers/makeRequest';
-export const tokenSubject = new BehaviorSubject((localStorage.getItem('token')));
+export const tokenSubject = new BehaviorSubject((localStorage.getItem('email')));
 
 export const token = tokenSubject.asObservable()
 
-export const startLoginEmailPassword = (username, password) => {
+export const startLoginEmailPassword = (email, password) => {
     return (dispatch) => {
 
         dispatch(startLoading());
-
-        return makePOST("auth", { username, password })
-            .then(({ data }) => {
-                console.log(data)
-                dispatch(login(data.access_token, data.name, username));
-                localStorage.setItem('email', username)
-                localStorage.setItem('token', "JWT "+ data.access_token)
+        console.log({ email, password })
+        return makePOST("auth/login", { email, password })
+            .then((response) => {
+                console.log(response)
+                const data = response.data
+                dispatch(login(data.access_token, data.name, email));
+                localStorage.setItem('email', email)
+                if (data.access_token) {
+                    localStorage.setItem('token', "JWT " + data.access_token)
+                }
                 localStorage.setItem('idRol', data.idRol)
                 localStorage.setItem('idUser', data.idUser)
-                tokenSubject.next("JWT "+ data.access_token)
+                localStorage.setItem('userProps', JSON.stringify(data))
+                //localStorage.setItem('selectedClient', data.clients[0] || '')
+                tokenSubject.next("JWT " + data.access_token)
                 dispatch(finishLoading());
             })
             .catch(e => {

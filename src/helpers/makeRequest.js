@@ -5,23 +5,42 @@ const baseURL = conf.apiURL;
 
 
 export const makeGET = (endpoint = '', query = '') => {
-    return sec(axios.get(baseURL + endpoint + query, {
-        headers: {
-            Authorization: (localStorage.getItem("token")),
-            'Content-Type': 'application/json',
-        }
-    }))
+    let headers = {
+        'Content-Type': 'application/json',
+    }
+
+    if (localStorage.getItem("token")) {
+        headers.Authorization = localStorage.getItem("token")
+    }
+    
+    return sec(axios.get(baseURL + endpoint + query, { headers }))
 }
 
-export const makePOST = (endpoint = '', body = '') => {
-    return sec(axios.post(baseURL + endpoint, body, { headers: { Authorization: (localStorage.getItem("token")), 'Content-Type': 'application/json', } }))
+export const makePOST = (endpoint = '', body = '', isFormData = false) => {
+    let headers = {
+        'Content-Type': isFormData ? 'multipart/form-date' : 'application/json',
+    }
+
+    const formatBody = isFormData ? body : JSON.stringify(body)
+
+    if (localStorage.getItem("token")) {
+        //headers.Authorization = localStorage.getItem("token")
+    }
+
+    return sec(axios.post(baseURL + endpoint, formatBody, { headers }))
 }
 
-export const makePATCH = (endpoint = '', body = '') => {
-    return sec(axios.patch(baseURL + endpoint,
-        JSON.stringify(body),
-        { headers: { Authorization: (localStorage.getItem("token")), 'Content-Type': 'application/json', } }
-    ))
+export const makePATCH = (endpoint = '', body = '', isFormData = false) => {
+    let headers = {
+        'Content-Type': isFormData ? 'multipart/form-date' : 'application/json',
+    }
+
+    const formatBody = isFormData ? body : JSON.stringify(body)
+
+    if (localStorage.getItem("token")) {
+        //headers.Authorization = localStorage.getItem("token")
+    }
+    return sec(axios.patch(baseURL + endpoint, formatBody, { headers }))
 }
 
 export const makeDELETE = (endpoint = '', body = '') => {
@@ -46,8 +65,8 @@ const sec = async (request) => {
         return response
     } catch (e) {
         const err = e.response || JSON.parse(JSON.stringify(e))
-        console.log(e)
-        if (err.data.error == "Invalid token" || err.data.error == "Authorization Required") {
+        //console.log(JSON.stringify(e))
+        if (err?.data?.error == "Invalid token" || err?.data?.error == "Authorization Required") {
             localStorage.removeItem('email')
             localStorage.removeItem('token')
             localStorage.removeItem('idRol')

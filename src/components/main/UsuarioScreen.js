@@ -14,13 +14,12 @@ import { Visibility, VisibilityOff } from "@mui/icons-material";
 import { makeStyles } from "@material-ui/core/styles";
 export const UsuarioScreen = () => {
   const user = useSelector((state) => state.auth);
-  useEffect(() => {
-    getDatos();
-
-  }, []);
+  useEffect(() => { }, []);
   const [datos, setDatos] = useState([]);
 
   const [adding, setAdding] = useState(false);
+
+  const [userData, setUserData] = useState(JSON.parse(localStorage.getItem("userProps")))
 
   const [showPass, setShowPass] = useState(false);
 
@@ -40,60 +39,84 @@ export const UsuarioScreen = () => {
 
   const [flag, setFlag] = useState(false)
 
+  useEffect(() => {
+    if (userData.rol == "basic") {
+      setFlag(true)
+      setAdding(true)
+      setForm({
+        ...form, 
+        email: userData.email, 
+        name: userData.name
+      })
+    } 
+  }, [userData]);
+
   const handleEdit = (obj) => {
-    setForm({ ...obj, idrol: roles.find(v => v.label == obj.rol).id })
+    setForm({
+      ...obj,
+      //idrol: roles.find(v => v.label == obj.rol).id 
+    })
     setFlag(true)
     setAdding(true)
   };
 
-  const getDatos = async () => {
-    makeGET("user/get").then(({ data }) => {
-      data.forEach(element => {
-        element.estado = element.status == 1 ? "Activo" : "Inactivo"
-        element.buttons =
-          <div className="text-center">
-            <button key="update" onClick={e => { handleEdit(element) }} className="btn btn-sm btn-primary mr-1">
-              <i className="fas fa-edit"></i>
-            </button>
-            <button key="delete" onClick={e => { deleteDatos(element) }} className="btn btn-sm btn-danger">
-              <i className="fas fa-trash"></i>
-            </button>
-          </div>
-      });
-      const data_conf = {
-        columns: [
-          {
-            label: 'Name',
-            field: 'name'
-          },
-          {
-            label: 'Email',
-            field: 'email',
-          },
-          {
-            label: 'Status',
-            field: 'estado',
-          },
-          {
-            label: 'Created',
-            field: 'created',
-          },
-          {
-            label: '',
-            field: 'buttons'
-          }
-        ],
-        rows: data
-      }
-      setDatos(data_conf)
-    }).catch((e) => {
-
-      console.log(JSON.parse(JSON.stringify(e)).status)
-    })
+  const getDatos = async (val = undefined) => {
+    if (userData.rol == 'admin') {
+      makeGET("user/get").then(({ data }) => {
+        data.forEach(element => {
+          element.estado = element.status == 1 ? "Activo" : "Inactivo"
+          element.buttons =
+            <div className="text-center">
+              <button key="update" onClick={e => { handleEdit(element) }} className="btn btn-sm btn-primary mr-1">
+                <i className="fas fa-edit"></i>
+              </button>
+              <button key="delete" onClick={e => { deleteDatos(element) }} className="btn btn-sm btn-danger">
+                <i className="fas fa-trash"></i>
+              </button>
+            </div>
+        });
+        const data_conf = {
+          columns: [
+            {
+              label: 'Name',
+              field: 'name'
+            },
+            {
+              label: 'Email',
+              field: 'email',
+            },
+            {
+              label: 'Status',
+              field: 'estado',
+            },
+            {
+              label: 'Created',
+              field: 'created',
+            },
+            {
+              label: '',
+              field: 'buttons'
+            }
+          ],
+          rows: data
+        }
+        setDatos(data_conf)
+      }).catch((e) => {
+        console.log(JSON.parse(JSON.stringify(e)).status)
+      })
+    } else {
+      let currentData = JSON.parse(localStorage.getItem("userProps"))
+      currentData.name = val.name
+      currentData.email = val.email
+      localStorage.setItem("userProps", JSON.stringify(currentData))
+      console.log({...currentData})
+      //setUserData({...currentData})
+    }
   };
   const createPayload = (forms, clean = false) => {
     let payload = {
-      ...forms
+      ...forms, 
+      iduser: userData._id
     }
     if (!clean) {
       payload.status = 1
@@ -125,12 +148,15 @@ export const UsuarioScreen = () => {
   }
 
   const updateDatos = async (val) => {
+    console.log(createPayload(form, true))
     makePATCH("user/edit", createPayload(form, true)).then((v) => {
-      getDatos()
-      setFlag(false)
-      setShowPass(false)
-      setAdding(false)
-      resetForm()
+      getDatos(createPayload(form, true))
+      if(userData.rol == 'admin'){
+        setFlag(false)
+        setShowPass(false)
+        setAdding(false)
+        resetForm()
+      }
       Swal.fire("Éxito!", "Registro actualizado", "success")
     }).catch((c) => {
       console.log(c)
@@ -176,7 +202,7 @@ export const UsuarioScreen = () => {
   };
 
   const checkForm = () => {
-    if (form.name?.length == 0 || form.rol?.length == 0 || (flag && form.password?.length == 0)
+    if (form.name?.length == 0 || (flag && form.rol?.length == 0) || (flag && form.password?.length == 0)
       || !validateEmail(form.email)) {
       return true
     }
@@ -187,30 +213,34 @@ export const UsuarioScreen = () => {
     <>
       <div className="card m-3">
         <h5 className="card-header d-flex justify-content-between align-items-center">
-          Usuarios
-          {adding ? (
-            <button
-              type="button"
-              className="btn btn-sm btn-danger"
-              onClick={() => {
-                toggleClose()
-                if (flag) {
-                  setFlag(false)
-                  resetForm()
-                }
-              }}
-            >
-              <i className="fas fa-times"></i>
-            </button>
-          ) : (
-            <button
-              type="button"
-              className="btn btn-sm btn-success"
-              onClick={() => toggleAdd()}
-            >
-              <i className="fas fa-plus"></i>
-            </button>
-          )}
+          {userData.rol == 'admin' ? "Usuarios" : "Usuario"}
+          {userData.rol == 'admin' &&
+            <>
+              {adding ? (
+                <button
+                  type="button"
+                  className="btn btn-sm btn-danger"
+                  onClick={() => {
+                    toggleClose()
+                    if (flag) {
+                      setFlag(false)
+                      userData.rol == 'admin' && resetForm()
+                    }
+                  }}
+                >
+                  <i className="fas fa-times"></i>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="btn btn-sm btn-success"
+                  onClick={() => toggleAdd()}
+                >
+                  <i className="fas fa-plus"></i>
+                </button>
+              )}
+            </>
+          }
         </h5>
         {adding && (
           <div className="card-body row">
@@ -223,7 +253,7 @@ export const UsuarioScreen = () => {
                 }}
                 value={undReturn(form.name)}
                 autoComplete="off"
-                placeholder="PakMail..."
+                placeholder={localStorage.getItem("selectedClient") + "..."}
                 required
                 size="small"
                 sx={{ input: { backgroundColor: "whitesmoke", borderRadius: '2px' } }}
@@ -234,32 +264,33 @@ export const UsuarioScreen = () => {
                 style={{ marginBottom: (form.name?.length == 0 && form.name != undefined) && '5px' }}
               />
             </div>
-            <div className={"col-12 col-lg-6 text-center" + (!(form.idrol?.length == 0 && form.idrol != undefined) && ' mb-3')}>
-              <TextField
-                id="outlined-select-currency"
-                select
-                label="Rol"
-                autoComplete="off"
-                placeholder="Rol"
-                fullWidth
-                sx={{ boxShadow: { backgroundColor: "whitesmoke", borderRadius: '2px' } }}
-                value={undReturn(form.idrol)}
-                onChange={(e) => {
-                  setForm({ ...form, idrol: e.target.value })
-                }}
-                error={(form.idrol?.length == 0 && form.idrol != undefined)}
-                helperText={(form.idrol?.length == 0 && form.idrol != undefined) && "El rol es requerido"}
-                size="small"
-                variant="outlined"
-                style={{ marginBottom: (form.idrol?.length == 0 && form.idrol != undefined) && '5px' }}
-              >
-                {roles.map((r) => (
-                  <MenuItem key={r.id} value={r.id}>
-                    {r.label}
-                  </MenuItem>
-                ))}
-              </TextField>
-            </div>
+            {!flag &&
+              <div className={"col-12 col-lg-6 text-center" + (!(form.idrol?.length == 0 && form.idrol != undefined) && ' mb-3')}>
+                <TextField
+                  id="outlined-select-currency"
+                  select
+                  label="Rol"
+                  autoComplete="off"
+                  placeholder="Rol"
+                  fullWidth
+                  sx={{ boxShadow: { backgroundColor: "whitesmoke", borderRadius: '2px' } }}
+                  value={undReturn(form.idrol)}
+                  onChange={(e) => {
+                    setForm({ ...form, idrol: e.target.value })
+                  }}
+                  error={(form.idrol?.length == 0 && form.idrol != undefined)}
+                  helperText={(form.idrol?.length == 0 && form.idrol != undefined) && "El rol es requerido"}
+                  size="small"
+                  variant="outlined"
+                  style={{ marginBottom: (form.idrol?.length == 0 && form.idrol != undefined) && '5px' }}
+                >
+                  {roles.map((r) => (
+                    <MenuItem key={r.id} value={r.id}>
+                      {r.label}
+                    </MenuItem>
+                  ))}
+                </TextField>
+              </div>}
             <div className={"col-12 col-lg-6 text-center" + (!(!validateEmail(form.email) && form.email != undefined) && ' mb-3')}>
               <TextField
                 type="email"
@@ -269,7 +300,7 @@ export const UsuarioScreen = () => {
                 }}
                 value={undReturn(form.email)}
                 autoComplete="off"
-                placeholder="pakmail@..."
+                placeholder={localStorage.getItem("selectedClient") + "@..."}
                 required
                 error={(!validateEmail(form.email) && form.email != undefined)}
                 helperText={(!validateEmail(form.email) && form.email != undefined) && "Formato de email no válido"}
@@ -334,29 +365,30 @@ export const UsuarioScreen = () => {
             </div>
           </div>
         )}
-        <div className="card-body row">
-          <div className="col-12">
-            <MDBDataTableV5
-              striped
-              responsiveSm
-              responsive
-              responsiveMd
-              responsiveLg
-              responsiveXl
-              hover
-              entriesLabel="Por página"
-              pagingTop
-              infoLabel={["Página", " - ", "de", "registros"]}
-              paginationLabel={["Anterior", "Siguiente"]}
-              searchLabel="Buscar..."
-              className="mdb"
-              searchTop
-              searchBottom={false}
-              noBottomColumns
-              data={datos}
-            />
-          </div>
-        </div>
+        {userData.rol == 'admin' &&
+          <div className="card-body row">
+            <div className="col-12">
+              <MDBDataTableV5
+                striped
+                responsiveSm
+                responsive
+                responsiveMd
+                responsiveLg
+                responsiveXl
+                hover
+                entriesLabel="Por página"
+                pagingTop
+                infoLabel={["Página", " - ", "de", "registros"]}
+                paginationLabel={["Anterior", "Siguiente"]}
+                searchLabel="Buscar..."
+                className="mdb"
+                searchTop
+                searchBottom={false}
+                noBottomColumns
+                data={datos}
+              />
+            </div>
+          </div>}
       </div>
     </>
   );

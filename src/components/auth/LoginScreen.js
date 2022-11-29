@@ -31,7 +31,7 @@ export const LoginScreen = () => {
                                 <div className="input-group mb-3">
                                     <div className="input-group-prepend">
                                         <span className="input-group-text"
-                                            style={{ color: 'white', background: '#98002e', borderColor: '#98002e' }}>
+                                            style={{ color: 'white', background: '#1d3b55', borderColor: '#1d3b55' }}>
                                             <i className="fas fa-user"></i>
                                         </span>
                                     </div>
@@ -51,7 +51,7 @@ export const LoginScreen = () => {
                                 <div className="input-group mb-3">
                                     <div className="input-group-prepend">
                                         <span className="input-group-text"
-                                            style={{ color: 'white', background: '#98002e', borderColor: '#98002e' }}>
+                                            style={{ color: 'white', background: '#1d3b55', borderColor: '#1d3b55' }}>
                                             <i className="fas fa-key"></i>
                                         </span>
                                     </div>
@@ -66,7 +66,7 @@ export const LoginScreen = () => {
                                         onChange={e => setPassword(e.target.value)} />
                                     <div className="input-group-append">
                                         <button className="btn" type="button"
-                                            style={{ color: 'white', background: '#98002e', borderColor: '#98002e' }}
+                                            style={{ color: 'white', background: '#1d3b55', borderColor: '#1d3b55' }}
                                             onClick={() => setPassShowedLogin(!passShowedLogin)}>
                                             <i className={passShowedLogin ? "fa fa-eye-slash" : "fa fa-eye"}
                                                 aria-hidden="true" />
@@ -78,7 +78,7 @@ export const LoginScreen = () => {
                                 <button type="submit" className="btn btn-primary btn-large" disabled={loading}
                                     style={{
                                         'paddingLeft': '2.5rem', 'paddingRight': '2.5rem', fontSize: '18px',
-                                        color: 'white', background: '#98002e', borderColor: '#98002e'
+                                        color: 'white', background: '#1d3b55', borderColor: '#1d3b55'
                                     }}>
                                     Iniciar sesión
                                 </button>
