@@ -21,7 +21,7 @@ export const AppRouter = () => {
     const [checking, setChecking] = useState(true);
     const [isLoggedIn, setIsLoggedIn] = useState(false);
     const [networkStatus, setNetworkStatus] = useState(window.navigator.onLine)
-
+    const [userData, setUserData] = useState(JSON.parse(localStorage.getItem("userProps")))
 
     useEffect(() => {
         token.subscribe(x => {
@@ -50,6 +50,7 @@ export const AppRouter = () => {
                         path="/auth"
                         component={AuthRouter}
                         isAuthenticated={isLoggedIn}
+                        initPage={userData?.rol == "admin" ? "/inicio" : "/franquicia"}
                     />
 
                     <PrivateRoute

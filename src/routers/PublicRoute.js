@@ -7,14 +7,15 @@ import { Route, Redirect } from 'react-router-dom';
 export const PublicRoute = ({
     isAuthenticated,
     component: Component,
+    initPage,
     ...rest
 }) => {
-
+    console.log(initPage)
     return (
         <Route { ...rest }
             component={ (props) => (
                 ( isAuthenticated )
-                    ? ( <Redirect to="/inicio" /> )
+                    ? ( <Redirect to={initPage} /> )
                     : ( <Component { ...props } /> )
             )}
         

@@ -16,7 +16,7 @@ export const PrincipalScreen = () => {
     }
     const history = useHistory()
     const user = useSelector(state => state.auth);
-    const [page, setPage] = useState(actualPage == ':actualPage' ? 'inicio' : actualPage)
+    const [page, setPage] = useState(actualPage == ':actualPage' ? (userData?.rol == "admin" ? 'franquicia' : 'inicio') : actualPage)
     const handleChangeOfRoute = (route) => {
         setPage(route)
         history.push('/' + route)
