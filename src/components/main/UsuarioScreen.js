@@ -40,7 +40,7 @@ export const UsuarioScreen = () => {
   const [flag, setFlag] = useState(false)
 
   useEffect(() => {
-    if (userData.rol == "basic") {
+    if (userData?.rol == "basic") {
       setFlag(true)
       setAdding(true)
       setForm({
@@ -61,7 +61,7 @@ export const UsuarioScreen = () => {
   };
 
   const getDatos = async (val = undefined) => {
-    if (userData.rol == 'admin') {
+    if (userData?.rol == 'admin') {
       makeGET("user/get").then(({ data }) => {
         data.forEach(element => {
           element.estado = element.status == 1 ? "Activo" : "Inactivo"
@@ -151,7 +151,7 @@ export const UsuarioScreen = () => {
     console.log(createPayload(form, true))
     makePATCH("user/edit", createPayload(form, true)).then((v) => {
       getDatos(createPayload(form, true))
-      if(userData.rol == 'admin'){
+      if(userData?.rol == 'admin'){
         setFlag(false)
         setShowPass(false)
         setAdding(false)
@@ -213,8 +213,8 @@ export const UsuarioScreen = () => {
     <>
       <div className="card m-3">
         <h5 className="card-header d-flex justify-content-between align-items-center">
-          {userData.rol == 'admin' ? "Usuarios" : "Usuario"}
-          {userData.rol == 'admin' &&
+          {userData?.rol == 'admin' ? "Usuarios" : "Usuario"}
+          {userData?.rol == 'admin' &&
             <>
               {adding ? (
                 <button
@@ -224,7 +224,7 @@ export const UsuarioScreen = () => {
                     toggleClose()
                     if (flag) {
                       setFlag(false)
-                      userData.rol == 'admin' && resetForm()
+                      userData?.rol == 'admin' && resetForm()
                     }
                   }}
                 >
@@ -365,7 +365,7 @@ export const UsuarioScreen = () => {
             </div>
           </div>
         )}
-        {userData.rol == 'admin' &&
+        {userData?.rol == 'admin' &&
           <div className="card-body row">
             <div className="col-12">
               <MDBDataTableV5

@@ -41,7 +41,7 @@ export const PrincipalScreen = () => {
             <Navbar expand="lg" bg="dark" variant="dark">
                 <Container>
                     <Navbar.Toggle aria-controls="basic-navbar-nav" />
-                    {userData.rol == "admin" &&
+                    {userData?.rol == "admin" &&
                         <Navbar.Brand onClick={() => handleChangeOfRoute('inicio')} href="#">
                             <span className="text-light">Inicio</span>
                         </Navbar.Brand>
@@ -52,7 +52,7 @@ export const PrincipalScreen = () => {
                                 <span className="text-light">Franquicias <i className="fas fa-briefcase"></i></span>
                             </Nav.Link>
                         </Nav>
-                        {userData.rol == "admin" &&
+                        {userData?.rol == "admin" &&
                             <>
                                 <Nav>
                                     <Nav.Link onClick={() => handleChangeOfRoute('log')}>
@@ -63,7 +63,7 @@ export const PrincipalScreen = () => {
                         }
                         <Nav>
                             <Nav.Link onClick={() => handleChangeOfRoute('user')}>
-                                <span className="text-light">{userData.rol == "admin" ? "Usuarios" : "Usuario"} <i className="fas fa-users"></i></span>
+                                <span className="text-light">{userData?.rol == "admin" ? "Usuarios" : "Usuario"} <i className="fas fa-users"></i></span>
                             </Nav.Link>
                         </Nav>
                         <Nav>
@@ -104,7 +104,7 @@ export const PrincipalScreen = () => {
                 !reloading &&
                 <>
                     {
-                        (page == 'inicio' && userData.rol == "admin") &&
+                        (page == 'inicio' && userData?.rol == "admin") &&
                         <InicioScreen />
                     }
                     {
@@ -112,7 +112,7 @@ export const PrincipalScreen = () => {
                         <FranquiciaScreen />
                     }
                     {
-                        (page == 'log' && userData.rol == "admin") &&
+                        (page == 'log' && userData?.rol == "admin") &&
                         <LogScreen />
                     }
                     {
