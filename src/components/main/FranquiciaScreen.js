@@ -88,7 +88,7 @@ export const FranquiciaScreen = () => {
       }
       setDatos(data_conf)
     }).catch((e) => {
-      console.log(JSON.stringify(e))
+      //console.log(JSON.stringify(e))
     })
   };
   const createPayload = (forms, clean = false) => {
@@ -106,13 +106,12 @@ export const FranquiciaScreen = () => {
       delete payload._id
       delete payload.client
     }
-    console.log(payload)
+    //console.log(payload)
     return payload
   }
   const createDatos = async () => {
     const payload = createPayload(form)
     makePOST("franchise/create", payload).then((v) => {
-      console.log(v)
       getDatos()
       resetForm()
       setFlag(false)
@@ -132,19 +131,18 @@ export const FranquiciaScreen = () => {
     })
   }
   useEffect(() => {
-    console.log(localStorage.getItem("selectedClient"))
+    //console.log(localStorage.getItem("selectedClient"))
   }, []);
   const updateDatos = async (val) => {
 
     makePATCH("franchise/update", createPayload(form, true)).then((v) => {
-      console.log(v)
       getDatos()
       setFlag(false)
       setAdding(false)
       resetForm()
       Swal.fire("Éxito!", "Registro actualizado", "success")
     }).catch((c) => {
-      console.log(c)
+      //console.log(c)
       Swal.fire("Error", "Ocurrió un error", "error")
     })
   };
@@ -153,7 +151,6 @@ export const FranquiciaScreen = () => {
     Swal.fire("Atención", "¿Estás seguro que quieres eliminar los registros seleccionados? " + val.name, "warning")
       .then((result) => {
         if (result.isConfirmed) {
-          console.log(val.mx)
           makeDELETE("franchise/delete", { mx: val.mx }).then((v) => {
             getDatos()
             Swal.fire("Éxito!", "Borrado completado", "success")

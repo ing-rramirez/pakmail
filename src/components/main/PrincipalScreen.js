@@ -42,7 +42,7 @@ export const PrincipalScreen = () => {
                 <Container>
                     <Navbar.Toggle aria-controls="basic-navbar-nav" />
                     {userData?.rol == "admin" &&
-                        <Navbar.Brand onClick={() => handleChangeOfRoute('inicio')} href="#">
+                        <Navbar.Brand onClick={() => handleChangeOfRoute('inicio')}>
                             <span className="text-light">Inicio</span>
                         </Navbar.Brand>
                     }

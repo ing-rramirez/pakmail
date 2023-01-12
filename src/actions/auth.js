@@ -11,25 +11,22 @@ export const startLoginEmailPassword = (email, password) => {
     return (dispatch) => {
 
         dispatch(startLoading());
-        console.log({ email, password })
         return makePOST("auth/login", { email, password })
             .then((response) => {
-                console.log(response)
                 const data = response.data
-                dispatch(login(data.access_token, data.name, email));
+                dispatch(login(data.token, data.name, email));
                 localStorage.setItem('email', email)
-                if (data.access_token) {
-                    localStorage.setItem('token', "JWT " + data.access_token)
+                if (data.token) {
+                    localStorage.setItem('token', "Bearer " + data.token)
                 }
                 localStorage.setItem('idRol', data.idRol)
                 localStorage.setItem('idUser', data.idUser)
                 localStorage.setItem('userProps', JSON.stringify(data))
-                //localStorage.setItem('selectedClient', data.clients[0] || '')
-                tokenSubject.next("JWT " + data.access_token)
+                localStorage.setItem('selectedClient', data.clients[0] || '')
+                tokenSubject.next("Bearer " + data.token)
                 dispatch(finishLoading());
             })
             .catch(e => {
-                console.log(e)
                 dispatch(finishLoading());
                 Swal.fire('Error', 'Por favor ingrese una contraseña o usuario válidos', 'error');
             })

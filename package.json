@@ -17,7 +17,6 @@
     "google-map-react": "^2.2.0",
     "imask": "^6.4.2",
     "mdbreact": "^5.2.0",
-    "node-sass": "^7.0.1",
     "react": "^17.0.2",
     "react-bootstrap": "^2.2.0",
     "react-color": "^2.19.3",
@@ -34,6 +33,7 @@
     "redux": "^4.1.2",
     "redux-thunk": "^2.4.1",
     "rxjs": "^7.5.5",
+    "sass": "^1.57.1",
     "styled-components": "^5.3.5",
     "sweetalert2": "^11.4.4",
     "web-vitals": "^2.1.4"

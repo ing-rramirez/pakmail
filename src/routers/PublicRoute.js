@@ -10,7 +10,7 @@ export const PublicRoute = ({
     initPage,
     ...rest
 }) => {
-    console.log(initPage)
+    //console.log(initPage)
     return (
         <Route { ...rest }
             component={ (props) => (

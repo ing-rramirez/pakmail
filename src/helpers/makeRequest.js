@@ -24,7 +24,7 @@ export const makePOST = (endpoint = '', body = '', isFormData = false) => {
     const formatBody = isFormData ? body : JSON.stringify(body)
 
     if (localStorage.getItem("token")) {
-        //headers.Authorization = localStorage.getItem("token")
+        headers.Authorization = localStorage.getItem("token")
     }
 
     return sec(axios.post(baseURL + endpoint, formatBody, { headers }))
@@ -38,7 +38,7 @@ export const makePATCH = (endpoint = '', body = '', isFormData = false) => {
     const formatBody = isFormData ? body : JSON.stringify(body)
 
     if (localStorage.getItem("token")) {
-        //headers.Authorization = localStorage.getItem("token")
+        headers.Authorization = localStorage.getItem("token")
     }
     return sec(axios.patch(baseURL + endpoint, formatBody, { headers }))
 }

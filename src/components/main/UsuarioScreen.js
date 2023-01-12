@@ -102,14 +102,14 @@ export const UsuarioScreen = () => {
         }
         setDatos(data_conf)
       }).catch((e) => {
-        console.log(JSON.parse(JSON.stringify(e)).status)
+        //console.log(JSON.parse(JSON.stringify(e)).status)
       })
     } else {
       let currentData = JSON.parse(localStorage.getItem("userProps"))
       currentData.name = val.name
       currentData.email = val.email
       localStorage.setItem("userProps", JSON.stringify(currentData))
-      console.log({...currentData})
+      //console.log({...currentData})
       //setUserData({...currentData})
     }
   };
@@ -126,7 +126,6 @@ export const UsuarioScreen = () => {
   const createDatos = async () => {
     const payload = createPayload(form)
     makePOST("user/create", payload).then((v) => {
-      console.log(v)
       getDatos()
       resetForm()
       setFlag(false)
@@ -148,7 +147,6 @@ export const UsuarioScreen = () => {
   }
 
   const updateDatos = async (val) => {
-    console.log(createPayload(form, true))
     makePATCH("user/edit", createPayload(form, true)).then((v) => {
       getDatos(createPayload(form, true))
       if(userData?.rol == 'admin'){
@@ -159,7 +157,7 @@ export const UsuarioScreen = () => {
       }
       Swal.fire("Éxito!", "Registro actualizado", "success")
     }).catch((c) => {
-      console.log(c)
+      //console.log(c)
       Swal.fire("Error", "Ocurrió un error", "error")
     })
   };

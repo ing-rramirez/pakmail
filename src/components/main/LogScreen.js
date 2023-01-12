@@ -40,7 +40,7 @@ export const LogScreen = () => {
       setDatos(data_conf)
     }).catch((e) => {
 
-      console.log(JSON.parse(JSON.stringify(e)).status)
+      //console.log(JSON.parse(JSON.stringify(e)).status)
     })
   };
 
@@ -71,7 +71,7 @@ export const LogScreen = () => {
       setDatos(data_conf)
     }).catch((e) => {
 
-      console.log(JSON.parse(JSON.stringify(e)).status)
+      //console.log(JSON.parse(JSON.stringify(e)).status)
     })
   };
 

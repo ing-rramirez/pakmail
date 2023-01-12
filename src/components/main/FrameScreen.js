@@ -44,7 +44,7 @@ export const FrameScreen = () => {
                 setWidgetData(data)
             }
         }).catch((e) => {
-            console.log(JSON.parse(JSON.stringify(e)))
+            //console.log(JSON.parse(JSON.stringify(e)))
         })
     }
 
@@ -65,7 +65,7 @@ export const FrameScreen = () => {
                 getWidgetDetails()
                 setChanged(false)
             }).catch((e) => {
-                console.log(JSON.parse(JSON.stringify(e)))
+                //console.log(JSON.parse(JSON.stringify(e)))
             })
         }
     }
