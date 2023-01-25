@@ -21,7 +21,7 @@ export const LogScreen = () => {
       data.forEach(element => {
         element.fecha = moment(new Date(element.created)).format('MMM/DD/YYYY HH:mm:ss').toUpperCase().replace('.', '')
       });
-      console.log(data)
+      //console.log(data)
       const data_conf = {
         columns: [
           {

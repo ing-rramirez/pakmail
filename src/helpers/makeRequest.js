@@ -12,7 +12,7 @@ export const makeGET = (endpoint = '', query = '') => {
     if (localStorage.getItem("token")) {
         headers.Authorization = localStorage.getItem("token")
     }
-    
+
     return sec(axios.get(baseURL + endpoint + query, { headers }))
 }
 
@@ -65,12 +65,13 @@ const sec = async (request) => {
         return response
     } catch (e) {
         const err = e.response || JSON.parse(JSON.stringify(e))
-        //console.log(JSON.stringify(e))
-        if (err?.data?.error == "Invalid token" || err?.data?.error == "Authorization Required") {
+        if (err?.status == 422) {
             localStorage.removeItem('email')
             localStorage.removeItem('token')
             localStorage.removeItem('idRol')
             localStorage.removeItem('idUser')
+            localStorage.removeItem('userProps')
+            localStorage.removeItem('selectedClient')
             tokenSubject.next(null)
             window.location.reload(false);
         }
