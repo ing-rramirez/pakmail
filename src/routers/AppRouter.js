@@ -34,6 +34,10 @@ export const AppRouter = () => {
         });
     }, [dispatch, setChecking, setIsLoggedIn])
 
+    /*useEffect(() => {
+        console.log(JSON.parse(localStorage.getItem("userProps")))
+        console.log(userData)
+    }, [isLoggedIn])*/
 
     if (checking) {
         return (
@@ -50,7 +54,7 @@ export const AppRouter = () => {
                         path="/auth"
                         component={AuthRouter}
                         isAuthenticated={isLoggedIn}
-                        initPage={userData?.rol == "admin" ? "/inicio" : "/franquicia"}
+                        initPage={JSON.parse(localStorage.getItem("userProps"))?.rol == "admin" ? "/inicio" : "/franquicia"}
                     />
 
                     <PrivateRoute

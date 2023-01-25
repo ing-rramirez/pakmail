@@ -5,6 +5,8 @@ import { makeGET } from "../../helpers/makeRequest";
 import 'react-phone-number-input/style.css'
 import { MDBDataTableV5 } from 'mdbreact';
 import TextField from '@mui/material/TextField'
+import moment from 'moment';
+import 'moment/locale/es';
 export const LogScreen = () => {
   const user = useSelector((state) => state.auth);
   useEffect(() => {
@@ -15,7 +17,11 @@ export const LogScreen = () => {
   const [search, setSearch] = useState("")
   const getDatos = async () => {
     makeGET("log/get").then(({ data }) => {
-      data.sort((a, b) => new Date(b.created) - new Date(a.created))
+      data = [...data.sort((a, b) => new Date(b.created) - new Date(a.created))]
+      data.forEach(element => {
+        element.fecha = moment(new Date(element.created)).format('MMM/DD/YYYY HH:mm:ss').toUpperCase().replace('.', '')
+      });
+      console.log(data)
       const data_conf = {
         columns: [
           {
@@ -32,7 +38,7 @@ export const LogScreen = () => {
           },
           {
             label: 'Creado',
-            field: 'created',
+            field: 'fecha',
           }
         ],
         rows: data

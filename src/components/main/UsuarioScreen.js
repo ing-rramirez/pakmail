@@ -1,17 +1,14 @@
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect } from "react";
 import { useSelector } from "react-redux";
 import { makeDELETE, makeGET, makePATCH, makePOST } from "../../helpers/makeRequest";
-import { conf } from '../../config/config'
 import 'react-phone-number-input/style.css'
 import Swal from "sweetalert2";
 import TextField from '@mui/material/TextField'
-import { Input, InputAdornment, IconButton } from "@mui/material";
-import InputMask from 'react-input-mask'
+import { InputAdornment, IconButton } from "@mui/material";
 import MenuItem from '@mui/material/MenuItem';
 import { MDBDataTableV5 } from 'mdbreact';
 import { Visibility, VisibilityOff } from "@mui/icons-material";
-import { makeStyles } from "@material-ui/core/styles";
 export const UsuarioScreen = () => {
   const user = useSelector((state) => state.auth);
   useEffect(() => { }, []);
@@ -27,13 +24,18 @@ export const UsuarioScreen = () => {
     name: undefined,
     idrol: undefined,
     email: undefined,
-    password: undefined
+    password: undefined, 
+    clients: undefined
   })
 
   const roles = [
     {
       label: "Admin",
-      id: 1
+      id: "admin"
+    },
+    {
+      label: "Basic",
+      id: "basic"
     }
   ]
 
@@ -44,11 +46,13 @@ export const UsuarioScreen = () => {
       setFlag(true)
       setAdding(true)
       setForm({
-        ...form, 
-        email: userData.email, 
+        ...form,
+        email: userData.email,
         name: userData.name
       })
-    } 
+    } else {
+      getDatos()
+    }
   }, [userData]);
 
   const handleEdit = (obj) => {
@@ -60,11 +64,14 @@ export const UsuarioScreen = () => {
     setAdding(true)
   };
 
+  const [clients, setClients] = useState(userData?.clients)
+
   const getDatos = async (val = undefined) => {
     if (userData?.rol == 'admin') {
       makeGET("user/get").then(({ data }) => {
         data.forEach(element => {
           element.estado = element.status == 1 ? "Activo" : "Inactivo"
+          element.creado = element.created.$date
           element.buttons =
             <div className="text-center">
               <button key="update" onClick={e => { handleEdit(element) }} className="btn btn-sm btn-primary mr-1">
@@ -91,7 +98,7 @@ export const UsuarioScreen = () => {
             },
             {
               label: 'Created',
-              field: 'created',
+              field: 'creado',
             },
             {
               label: '',
@@ -115,8 +122,9 @@ export const UsuarioScreen = () => {
   };
   const createPayload = (forms, clean = false) => {
     let payload = {
-      ...forms, 
-      iduser: userData._id
+      ...forms,
+      iduser: userData._id,
+      rol: forms.idrol
     }
     if (!clean) {
       payload.status = 1
@@ -125,7 +133,8 @@ export const UsuarioScreen = () => {
   }
   const createDatos = async () => {
     const payload = createPayload(form)
-    makePOST("user/create", payload).then((v) => {
+    console.log(payload)
+    makePOST("auth/signup", payload).then((v) => {
       getDatos()
       resetForm()
       setFlag(false)
@@ -149,7 +158,7 @@ export const UsuarioScreen = () => {
   const updateDatos = async (val) => {
     makePATCH("user/edit", createPayload(form, true)).then((v) => {
       getDatos(createPayload(form, true))
-      if(userData?.rol == 'admin'){
+      if (userData?.rol == 'admin') {
         setFlag(false)
         setShowPass(false)
         setAdding(false)
@@ -191,6 +200,13 @@ export const UsuarioScreen = () => {
   const undReturn = (val) => {
     if (val == undefined) {
       return ""
+    }
+    return val
+  }
+
+  const undReturnArr = (val) => {
+    if (val == undefined) {
+      return []
     }
     return val
   }
@@ -263,32 +279,62 @@ export const UsuarioScreen = () => {
               />
             </div>
             {!flag &&
-              <div className={"col-12 col-lg-6 text-center" + (!(form.idrol?.length == 0 && form.idrol != undefined) && ' mb-3')}>
-                <TextField
-                  id="outlined-select-currency"
-                  select
-                  label="Rol"
-                  autoComplete="off"
-                  placeholder="Rol"
-                  fullWidth
-                  sx={{ boxShadow: { backgroundColor: "whitesmoke", borderRadius: '2px' } }}
-                  value={undReturn(form.idrol)}
-                  onChange={(e) => {
-                    setForm({ ...form, idrol: e.target.value })
-                  }}
-                  error={(form.idrol?.length == 0 && form.idrol != undefined)}
-                  helperText={(form.idrol?.length == 0 && form.idrol != undefined) && "El rol es requerido"}
-                  size="small"
-                  variant="outlined"
-                  style={{ marginBottom: (form.idrol?.length == 0 && form.idrol != undefined) && '5px' }}
-                >
-                  {roles.map((r) => (
-                    <MenuItem key={r.id} value={r.id}>
-                      {r.label}
-                    </MenuItem>
-                  ))}
-                </TextField>
-              </div>}
+              <>
+                <div className={"col-12 col-lg-6 text-center" + (!(form.clients?.length == 0 && form.clients != undefined) && ' mb-3')}>
+                  <TextField
+                    id="outlined-select-currency"
+                    select
+                    SelectProps={{multiple: true}}
+                    label="Clientes"
+                    autoComplete="off"
+                    placeholder="Clientes"
+                    fullWidth
+                    sx={{ boxShadow: { backgroundColor: "whitesmoke", borderRadius: '2px' } }}
+                    value={undReturnArr(form.clients)}
+                    onChange={(e) => {
+                      setForm({ ...form, clients: e.target.value })
+                    }}
+                    error={(form.clients?.length == 0 && form.clients != undefined)}
+                    helperText={(form.clients?.length == 0 && form.clients != undefined) && "El cliente es requerido"}
+                    size="small"
+                    variant="outlined"
+                    style={{ marginBottom: (form.clients?.length == 0 && form.clients != undefined) && '5px' }}
+                  >
+                    {clients.map((r) => (
+                      <MenuItem key={r} value={r}>
+                        {String(r).toUpperCase()}
+                      </MenuItem>
+                    ))}
+                  </TextField>
+                </div>
+                <div className={"col-12 col-lg-6 text-center" + (!(form.idrol?.length == 0 && form.idrol != undefined) && ' mb-3')}>
+                  <TextField
+                    id="outlined-select-currency"
+                    select
+                    label="Rol"
+                    autoComplete="off"
+                    placeholder="Rol"
+                    fullWidth
+                    sx={{ boxShadow: { backgroundColor: "whitesmoke", borderRadius: '2px' } }}
+                    value={undReturn(form.idrol)}
+                    onChange={(e) => {
+                      setForm({ ...form, idrol: e.target.value })
+                    }}
+                    error={(form.idrol?.length == 0 && form.idrol != undefined)}
+                    helperText={(form.idrol?.length == 0 && form.idrol != undefined) && "El rol es requerido"}
+                    size="small"
+                    variant="outlined"
+                    style={{ marginBottom: (form.idrol?.length == 0 && form.idrol != undefined) && '5px' }}
+                  >
+                    {roles.map((r) => (
+                      <MenuItem key={r.id} value={r.id}>
+                        {r.label}
+                      </MenuItem>
+                    ))}
+                  </TextField>
+                </div>
+              </>
+            }
             <div className={"col-12 col-lg-6 text-center" + (!(!validateEmail(form.email) && form.email != undefined) && ' mb-3')}>
               <TextField
                 type="email"

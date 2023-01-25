@@ -7,15 +7,15 @@ export const tokenSubject = new BehaviorSubject((localStorage.getItem('email')))
 
 export const token = tokenSubject.asObservable()
 
-export const startLoginEmailPassword = (email, password) => {
+export const startLoginEmailPassword = (username, password) => {
     return (dispatch) => {
 
         dispatch(startLoading());
-        return makePOST("auth/login", { email, password })
+        return makePOST("auth/login", { username, password })
             .then((response) => {
                 const data = response.data
-                dispatch(login(data.token, data.name, email));
-                localStorage.setItem('email', email)
+                dispatch(login(data.token, data.name, username));
+                localStorage.setItem('email', username)
                 if (data.token) {
                     localStorage.setItem('token', "Bearer " + data.token)
                 }
@@ -47,6 +47,10 @@ export const startLogout = () => {
     return async (dispatch) => {
         localStorage.removeItem('email')
         localStorage.removeItem('token')
+        localStorage.removeItem('idRol')
+        localStorage.removeItem('idUser')
+        localStorage.removeItem('userProps')
+        localStorage.removeItem('selectedClient')
         tokenSubject.next(null)
         dispatch(logout());
     }
