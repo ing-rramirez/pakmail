@@ -9,6 +9,9 @@ import { InputAdornment, IconButton } from "@mui/material";
 import MenuItem from '@mui/material/MenuItem';
 import { MDBDataTableV5 } from 'mdbreact';
 import { Visibility, VisibilityOff } from "@mui/icons-material";
+import moment from 'moment';
+import 'moment/locale/es';
+
 export const UsuarioScreen = () => {
   const user = useSelector((state) => state.auth);
   useEffect(() => { }, []);
@@ -69,9 +72,10 @@ export const UsuarioScreen = () => {
   const getDatos = async (val = undefined) => {
     if (userData?.rol == 'admin') {
       makeGET("user/get").then(({ data }) => {
+        console.log(data)
         data.forEach(element => {
           element.estado = element.status == 1 ? "Activo" : "Inactivo"
-          element.creado = element.created.$date
+          element.creado = moment(new Date(element.created.$date)).format('MMM/DD/YYYY HH:mm:ss').toUpperCase().replace('.', '')
           element.buttons =
             <div className="text-center">
               <button key="update" onClick={e => { handleEdit(element) }} className="btn btn-sm btn-primary mr-1">
@@ -91,6 +95,10 @@ export const UsuarioScreen = () => {
             {
               label: 'Email',
               field: 'email',
+            },
+            {
+              label: 'Rol',
+              field: 'rol',
             },
             {
               label: 'Status',

@@ -22,7 +22,9 @@ export const startLoginEmailPassword = (username, password) => {
                 localStorage.setItem('idRol', data.idRol)
                 localStorage.setItem('idUser', data.idUser)
                 localStorage.setItem('userProps', JSON.stringify(data))
-                localStorage.setItem('selectedClient', data.clients[0] || '')
+                if(!localStorage.getItem('selectedClient')){
+                    localStorage.setItem('selectedClient', data.clients[0] || '')
+                }
                 tokenSubject.next("Bearer " + data.token)
                 dispatch(finishLoading());
             })
@@ -50,7 +52,7 @@ export const startLogout = () => {
         localStorage.removeItem('idRol')
         localStorage.removeItem('idUser')
         localStorage.removeItem('userProps')
-        localStorage.removeItem('selectedClient')
+        //localStorage.removeItem('selectedClient')
         tokenSubject.next(null)
         dispatch(logout());
     }
