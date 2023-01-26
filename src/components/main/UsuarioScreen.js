@@ -141,7 +141,6 @@ export const UsuarioScreen = () => {
   }
   const createDatos = async () => {
     const payload = createPayload(form)
-    console.log(payload)
     makePOST("auth/signup", payload).then((v) => {
       getDatos()
       resetForm()
@@ -183,7 +182,7 @@ export const UsuarioScreen = () => {
     Swal.fire("Atención", "¿Estás seguro que quieres eliminar los registros seleccionados? " + val.name, "warning")
       .then((result) => {
         if (result.isConfirmed) {
-          makeDELETE("user/delete", { iduser: val.iduser }).then((v) => {
+          makeDELETE("user/delete", { iduser: String(val._id).replace(/[^a-zA-Z0-9]/g, '') }).then((v) => {
             getDatos()
             Swal.fire("Éxito!", "Borrado completado", "success")
           }).catch((c) => {

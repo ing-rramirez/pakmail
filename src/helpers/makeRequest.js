@@ -45,7 +45,6 @@ export const makePATCH = (endpoint = '', body = '', isFormData = false) => {
 
 export const makeDELETE = (endpoint = '', body = '') => {
     var data = JSON.stringify(body)
-
     var config = {
         method: 'delete',
         url: baseURL + endpoint,

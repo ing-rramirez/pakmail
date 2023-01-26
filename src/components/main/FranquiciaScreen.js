@@ -94,8 +94,10 @@ export const FranquiciaScreen = () => {
   const createPayload = (forms, clean = false) => {
     let payload = {
       ...forms,
-      phone: String(forms.phone).replace(/\s/g, ''),
-      phone2: String(forms.phone2).replace(/\s/g, ''),
+      phone: (forms.phone || forms.phone != "") ? String(forms.phone).replace(/\s/g, '') : "0",
+      phone2: (forms.phone2 || forms.phone2 != "") ? String(forms.phone2).replace(/\s/g, '') : "0",
+      sitio: (forms.sitio != undefined && forms.sitio != "") ? forms.sitio : "",
+      cotiza: (forms.cotiza != undefined && forms.cotiza != "") ? forms.cotiza : "",
       lng: parseFloat(form.lng),
       deleted_at: null,
       client: localStorage.getItem("selectedClient"),
@@ -106,7 +108,6 @@ export const FranquiciaScreen = () => {
       delete payload._id
       delete payload.client
     }
-    //console.log(payload)
     return payload
   }
   const createDatos = async () => {
@@ -213,8 +214,8 @@ export const FranquiciaScreen = () => {
 
   const checkForm = () => {
     if (form.mx?.length == 0 || form.name?.length == 0 || form.state?.length == 0 || form.state?.length == 0
-      || !validateEmail(form.email) || form.address?.length == 0 || !checkPhone(form.phone) || !checkPhone(form.phone2)
-      || !(isLatitude(form.lat)) || !(isLongitude(form.lng)) || form.sitio?.length == 0 || form.cotiza?.length == 0) {
+      || !validateEmail(form.email) || form.address?.length == 0
+      || !(isLatitude(form.lat)) || !(isLongitude(form.lng))) {
       return true
     }
     return false
@@ -359,7 +360,9 @@ export const FranquiciaScreen = () => {
                 style={{ marginBottom: (form.address?.length == 0 && form.address != undefined) && '5px' }}
               />
             </div>
-            <div className={"col-12 col-lg-6 text-center" + (!(!checkPhone(form.phone) && form.phone != undefined) && ' mb-3')}>
+            <div className={"col-12 col-lg-6 text-center mb-3"
+              //+ (!(!checkPhone(form.phone) && form.phone != undefined) && ' mb-3')
+            }>
               <InputMask
                 mask="999 999 9999"
                 value={undReturn(form.phone)}
@@ -373,18 +376,20 @@ export const FranquiciaScreen = () => {
                   type="text"
                   autoComplete="off"
                   placeholder="555 555 5555"
-                  required
                   sx={{ input: { backgroundColor: "whitesmoke", borderRadius: '2px' } }}
                   fullWidth
-                  error={(!checkPhone(form.phone) && form.phone != undefined)}
-                  helperText={(!checkPhone(form.phone) && form.phone != undefined) && "Debe tener 10 números"}
+                  //error={(!checkPhone(form.phone) && form.phone != undefined)}
+                  //helperText={(!checkPhone(form.phone) && form.phone != undefined) && "Debe tener 10 números"}
                   size="small"
                   variant="outlined"
                   label="Phone"
-                  style={{ marginBottom: (!checkPhone(form.phone) && form.phone != undefined) && '5px' }} />}
+                //style={{ marginBottom: (!checkPhone(form.phone) && form.phone != undefined) && '5px' }} 
+                />}
               </InputMask>
             </div>
-            <div className={"col-12 col-lg-6 text-center" + (!(!checkPhone(form.phone2) && form.phone2 != undefined) && ' mb-3')}>
+            <div className={"col-12 col-lg-6 text-center mb-3"
+              //+ (!(!checkPhone(form.phone2) && form.phone2 != undefined) && ' mb-3')
+            }>
               <InputMask
                 mask="999 999 9999"
                 value={undReturn(form.phone2)}
@@ -398,15 +403,15 @@ export const FranquiciaScreen = () => {
                   type="text"
                   autoComplete="off"
                   placeholder="444 444 4444"
-                  required
                   sx={{ input: { backgroundColor: "whitesmoke", borderRadius: '2px' } }}
                   fullWidth
-                  error={(!checkPhone(form.phone2) && form.phone2 != undefined)}
-                  helperText={(!checkPhone(form.phone2) && form.phone2 != undefined) && "Debe tener 10 números"}
+                  //error={(!checkPhone(form.phone2) && form.phone2 != undefined)}
+                  //helperText={(!checkPhone(form.phone2) && form.phone2 != undefined) && "Debe tener 10 números"}
                   size="small"
                   variant="outlined"
                   label="Phone 2"
-                  style={{ marginBottom: (!checkPhone(form.phone2) && form.phone2 != undefined) && '5px' }} />}
+                //style={{ marginBottom: (!checkPhone(form.phone2) && form.phone2 != undefined) && '5px' }} 
+                />}
               </InputMask>
             </div>
             <div className={"col-12 col-lg-6 text-center" + (!(!(isLatitude(form.lat)) && form.lat != undefined) && ' mb-3')}>
@@ -451,7 +456,9 @@ export const FranquiciaScreen = () => {
                 style={{ marginBottom: (!(isLongitude(form.lng)) && form.lng != undefined) && '5px' }}
               />
             </div>
-            <div className={"col-12 col-lg-6 text-center" + (!(form.sitio?.length == 0 && form.sitio != undefined) && ' mb-3')}>
+            <div className={"col-12 col-lg-6 text-center mb-3" 
+            //+ (!(form.sitio?.length == 0 && form.sitio != undefined) && ' mb-3')
+            }>
               <TextField
                 type="text"
                 fullWidth
@@ -461,17 +468,18 @@ export const FranquiciaScreen = () => {
                 value={undReturn(form.sitio)}
                 autoComplete="off"
                 placeholder={localStorage.getItem("selectedClient") + ".com"}
-                required
                 sx={{ input: { backgroundColor: "whitesmoke", borderRadius: '2px' } }}
-                error={(form.sitio?.length == 0 && form.sitio != undefined)}
-                helperText={(form.sitio?.length == 0 && form.sitio != undefined) && "El sitio es requerido"}
+                //error={(form.sitio?.length == 0 && form.sitio != undefined)}
+                //helperText={(form.sitio?.length == 0 && form.sitio != undefined) && "El sitio es requerido"}
                 size="small"
                 variant="outlined"
                 label="Sitio"
                 style={{ marginBottom: (form.sitio?.length == 0 && form.sitio != undefined) && '5px' }}
               />
             </div>
-            <div className={"col-12 col-lg-6 text-center" + (!(form.cotiza?.length == 0 && form.cotiza != undefined) && ' mb-3')}>
+            <div className={"col-12 col-lg-6 text-center mb-3" 
+            //+ (!(form.cotiza?.length == 0 && form.cotiza != undefined) && ' mb-3')
+            }>
               <TextField
                 type="text"
                 fullWidth
@@ -481,10 +489,9 @@ export const FranquiciaScreen = () => {
                 value={undReturn(form.cotiza)}
                 autoComplete="off"
                 placeholder={localStorage.getItem("selectedClient") + ".com/cotiza"}
-                required
                 sx={{ input: { backgroundColor: "whitesmoke", borderRadius: '2px' } }}
-                error={(form.cotiza?.length == 0 && form.cotiza != undefined)}
-                helperText={(form.cotiza?.length == 0 && form.cotiza != undefined) && "El campo cotiza es requerido"}
+                //error={(form.cotiza?.length == 0 && form.cotiza != undefined)}
+                //helperText={(form.cotiza?.length == 0 && form.cotiza != undefined) && "El campo cotiza es requerido"}
                 size="small"
                 variant="outlined"
                 label="Cotiza"

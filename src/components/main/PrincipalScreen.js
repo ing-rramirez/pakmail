@@ -80,7 +80,7 @@ export const PrincipalScreen = () => {
                                     <span className="text-light">{String(selectedClient).toUpperCase()}</span>
                                 } className="text-light" id="basic-nav-dropdown" style={{ color: 'white !important' }}>
                                     {notSelectedClients.map((val, idx) => (
-                                        <NavDropdown.Item className="font" onClick={(e) => {
+                                        <NavDropdown.Item key={idx} className="font" onClick={(e) => {
                                             changeClient(val)
                                         }}>
                                             <span className="text-dark">{String(val).toUpperCase()}</span>
