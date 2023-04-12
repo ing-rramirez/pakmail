@@ -36,7 +36,7 @@ export const LoginScreen = () => {
                                         </span>
                                     </div>
                                     <input type="text"
-                                        placeholder="Correo electrónico"
+                                        placeholder="Correo"
                                         name="email"
                                         autoCapitalize="off"
                                         autoCorrect="off"
