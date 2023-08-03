@@ -22,12 +22,13 @@ export const UsuarioScreen = () => {
   const [userData, setUserData] = useState(JSON.parse(localStorage.getItem("userProps")))
 
   const [showPass, setShowPass] = useState(false);
+  const [selectedClient, setSelectedClient] = useState((localStorage.getItem("selectedClient")))
 
   const [form, setForm] = useState({
     name: undefined,
     idrol: undefined,
     email: undefined,
-    password: undefined, 
+    password: undefined,
     clients: undefined
   })
 
@@ -70,11 +71,13 @@ export const UsuarioScreen = () => {
   const [clients, setClients] = useState(userData?.clients)
 
   const getDatos = async (val = undefined) => {
+    console.log(selectedClient)
     if (userData?.rol == 'admin') {
-      makeGET("user/get").then(({ data }) => {
+      makeGET("user/get/" + selectedClient).then(({ data }) => {
         console.log(data)
         data.forEach(element => {
           element.estado = element.status == 1 ? "Activo" : "Inactivo"
+          element._id = String(element._id).replace(/"/g, '')
           element.creado = moment(new Date(element.created.$date)).format('MMM/DD/YYYY HH:mm:ss').toUpperCase().replace('.', '')
           element.buttons =
             <div className="text-center">
@@ -163,7 +166,14 @@ export const UsuarioScreen = () => {
   }
 
   const updateDatos = async (val) => {
-    makePATCH("user/edit", createPayload(form, true)).then((v) => {
+    let payload = createPayload(form, true)
+    payload = {
+      iduser: payload._id,
+      email: payload.email, 
+      name: payload.name
+    }
+    
+    makePATCH("user/edit", payload).then((v) => {
       getDatos(createPayload(form, true))
       if (userData?.rol == 'admin') {
         setFlag(false)
@@ -291,7 +301,7 @@ export const UsuarioScreen = () => {
                   <TextField
                     id="outlined-select-currency"
                     select
-                    SelectProps={{multiple: true}}
+                    SelectProps={{ multiple: true }}
                     label="Clientes"
                     autoComplete="off"
                     placeholder="Clientes"

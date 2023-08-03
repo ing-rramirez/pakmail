@@ -15,9 +15,11 @@ export const LogScreen = () => {
   }, []);
   const [datos, setDatos] = useState([]);
   const [search, setSearch] = useState("")
+  const [selectedClient, setSelectedClient] = useState((localStorage.getItem("selectedClient")))
   const getDatos = async () => {
-    makeGET("log/get").then(({ data }) => {
+    makeGET("log/get/" + selectedClient).then(({ data }) => {
       data = [...data.sort((a, b) => new Date(b.created) - new Date(a.created))]
+      console.log(data)
       data.forEach(element => {
         element.fecha = moment(new Date(element.created)).format('MMM/DD/YYYY HH:mm:ss').toUpperCase().replace('.', '')
       });

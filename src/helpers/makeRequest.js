@@ -5,6 +5,7 @@ const baseURL = conf.apiURL;
 
 
 export const makeGET = (endpoint = '', query = '') => {
+    console.log("GET")
     let headers = {
         'Content-Type': 'application/json',
     }
@@ -17,6 +18,7 @@ export const makeGET = (endpoint = '', query = '') => {
 }
 
 export const makePOST = (endpoint = '', body = '', isFormData = false) => {
+    console.log("POST")
     let headers = {
         'Content-Type': isFormData ? 'multipart/form-date' : 'application/json',
     }
@@ -31,6 +33,7 @@ export const makePOST = (endpoint = '', body = '', isFormData = false) => {
 }
 
 export const makePATCH = (endpoint = '', body = '', isFormData = false) => {
+    console.log("PATCH")
     let headers = {
         'Content-Type': isFormData ? 'multipart/form-date' : 'application/json',
     }
@@ -40,10 +43,12 @@ export const makePATCH = (endpoint = '', body = '', isFormData = false) => {
     if (localStorage.getItem("token")) {
         headers.Authorization = localStorage.getItem("token")
     }
+    console.log(baseURL + endpoint, formatBody, { headers })
     return sec(axios.patch(baseURL + endpoint, formatBody, { headers }))
 }
 
 export const makeDELETE = (endpoint = '', body = '') => {
+    console.log("DELETE")
     var data = JSON.stringify(body)
     var config = {
         method: 'delete',
@@ -63,6 +68,7 @@ const sec = async (request) => {
         let response = await request
         return response
     } catch (e) {
+        console.log(e)
         const err = e.response || JSON.parse(JSON.stringify(e))
         if (err?.status == 422) {
             localStorage.removeItem('email')

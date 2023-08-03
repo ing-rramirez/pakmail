@@ -53,7 +53,7 @@ export const FrameScreen = () => {
         fd.append("client", localStorage.getItem("selectedClient"))
         fd.append("color", color)
         fd.append("pinpoint", selectedImg)
-        if(widgetData){
+        if (widgetData) {
             makePATCH("widget/update", fd, true).then(({ data }) => {
                 getWidgetDetails()
                 setChanged(false)
@@ -83,7 +83,7 @@ export const FrameScreen = () => {
             useWebWorker: true,
             initialQuality: 0.8
         }
-        var selectedFile = await imageCompression(e.target.files[0], options); 
+        var selectedFile = await imageCompression(e.target.files[0], options);
         var reader = new FileReader();
 
         /*var imgtag = document.getElementById("myimage");
@@ -185,11 +185,11 @@ export const FrameScreen = () => {
                     </div>
                     <div className="input-group mb-3 text-center">
                         <input type="text" className="form-control"
-                            value={'<iframe width="100%" height="550px" src="http://34.136.115.149:8080/widget/widget/'+selectedClient+'" frameBorder="0"></iframe>'}
+                            value={'<iframe width="100%" height="550px" src="' + conf.apiURL + 'widget/' + selectedClient + '" frameBorder="0"></iframe>'}
                             aria-describedby="basic-addon2" disabled={true} />
                         <div className="input-group-append" style={{ cursor: "pointer" }} onClick={(e) => {
                             e.preventDefault()
-                            navigator.clipboard.writeText('<iframe width="100%" height="550px" src="http://34.136.115.149:8080/widget/widget/'+selectedClient+'" frameBorder="0"></iframe>')
+                            navigator.clipboard.writeText('<iframe width="100%" height="550px" src="' + conf.apiURL + 'widget/' + selectedClient + '" frameBorder="0"></iframe>')
                             setCopySuccess(true)
                             setTimeout(() => {
                                 setCopySuccess(false)
