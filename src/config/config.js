@@ -1,5 +1,5 @@
 export const conf = {
-    apiURL: "http://35.238.199.74:8080/",
+    apiURL: "https://api-panel-franquicias.amarilio.net/",
     states: [
         {
             "name": "Distrito Federal",
