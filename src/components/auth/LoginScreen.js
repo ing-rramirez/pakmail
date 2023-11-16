@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import {
     startLoginEmailPassword
 } from '../../actions/auth';
-import logo from '../../imgs/logo.png'
+import logo from '../../imgs/logo1.png'
 export const LoginScreen = () => {
     const dispatch = useDispatch();
     const { loading } = useSelector(state => state.ui);
@@ -23,7 +23,7 @@ export const LoginScreen = () => {
                         <div className="row">
                             <div className="col-md-12 login-form-header">
                                 <img src={logo} className="img-fluid"
-                                    alt="Task logo" width="50%" />
+                                    alt="Task logo" width="50%" style={{borderRadius: "10px"}} />
                             </div>
                         </div>
                         <form onSubmit={handleLogin}>

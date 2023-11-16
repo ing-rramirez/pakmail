@@ -8,6 +8,7 @@ import { LogScreen } from './LogScreen';
 import { UsuarioScreen } from './UsuarioScreen';
 import { FrameScreen } from './FrameScreen';
 import { InicioScreen } from './InicioScreen';
+import logo from '../../imgs/adn_logo_transp.png'
 export const PrincipalScreen = () => {
     const { actualPage } = useParams()
     const dispatch = useDispatch();
@@ -17,7 +18,7 @@ export const PrincipalScreen = () => {
     const history = useHistory()
     const user = useSelector(state => state.auth);
     const [page, setPage] = useState(actualPage == ':actualPage' ? (userData?.rol == "admin" ? 'franquicia' : 'inicio') : actualPage)
-    
+
     const handleChangeOfRoute = (route) => {
         setPage(route)
         history.push('/' + route)
@@ -39,37 +40,49 @@ export const PrincipalScreen = () => {
     }, [selectedClient])
     return (
         <>
-            <Navbar expand="lg" bg="dark" variant="dark">
+            <Navbar expand="lg" bg="light" variant="light">
                 <Container>
                     <Navbar.Toggle aria-controls="basic-navbar-nav" />
+                    <Navbar.Brand
+                        style={{ cursor: "pointer" }}
+                        onClick={() => {
+                            (userData?.rol == "admin") ? handleChangeOfRoute('inicio') : handleChangeOfRoute('franquicia')
+                        }}>
+                        <img
+                            src={logo}
+                            width="150"
+                            className="d-inline-block"
+                            alt="React Bootstrap logo"
+                        />
+                    </Navbar.Brand>
                     {userData?.rol == "admin" &&
                         <Navbar.Brand onClick={() => handleChangeOfRoute('inicio')}>
-                            <span className="text-light">Inicio</span>
+                            <span className="text-dark">Inicio</span>
                         </Navbar.Brand>
                     }
                     <Navbar.Collapse id="basic-navbar-nav">
                         <Nav>
                             <Nav.Link onClick={() => handleChangeOfRoute('franquicia')}>
-                                <span className="text-light">Franquicias <i className="fas fa-briefcase"></i></span>
+                                <span className="text-dark">Franquicias <i className="fas fa-briefcase"></i></span>
                             </Nav.Link>
                         </Nav>
                         {userData?.rol == "admin" &&
                             <>
                                 <Nav>
                                     <Nav.Link onClick={() => handleChangeOfRoute('log')}>
-                                        <span className="text-light">Log <i className="fas fa-clipboard-list"></i></span>
+                                        <span className="text-dark">Log <i className="fas fa-clipboard-list"></i></span>
                                     </Nav.Link>
                                 </Nav>
                             </>
                         }
                         <Nav>
                             <Nav.Link onClick={() => handleChangeOfRoute('user')}>
-                                <span className="text-light">{userData?.rol == "admin" ? "Usuarios" : "Usuario"} <i className="fas fa-users"></i></span>
+                                <span className="text-dark">{userData?.rol == "admin" ? "Usuarios" : "Usuario"} <i className="fas fa-users"></i></span>
                             </Nav.Link>
                         </Nav>
                         <Nav>
                             <Nav.Link onClick={() => handleChangeOfRoute('frame')}>
-                                <span className="text-light">Mapa <i className="fas fa-map"></i></span>
+                                <span className="text-dark">Mapa <i className="fas fa-map"></i></span>
                             </Nav.Link>
                         </Nav>
                     </Navbar.Collapse>
@@ -77,8 +90,8 @@ export const PrincipalScreen = () => {
                         <Nav>
                             {notSelectedClients.length != 0 ?
                                 <NavDropdown title={
-                                    <span className="text-light">{String(selectedClient).toUpperCase()}</span>
-                                } className="text-light" id="basic-nav-dropdown" style={{ color: 'white !important' }}>
+                                    <span className="text-dark">{String(selectedClient).toUpperCase()}</span>
+                                } className="text-dark" id="basic-nav-dropdown" style={{ color: 'white !important' }}>
                                     {notSelectedClients.map((val, idx) => (
                                         <NavDropdown.Item key={idx} className="font" onClick={(e) => {
                                             changeClient(val)
@@ -89,13 +102,13 @@ export const PrincipalScreen = () => {
                                 </NavDropdown>
                                 :
                                 <Nav.Link>
-                                    <span className="text-light">{String(selectedClient).toUpperCase()}</span>
+                                    <span className="text-dark">{String(selectedClient).toUpperCase()}</span>
                                 </Nav.Link>
                             }
                         </Nav>
                         <Nav>
                             <Nav.Link onClick={handleLogout}>
-                                <span className="text-light">Salir </span>
+                                <span className="text-dark">Salir </span>
                             </Nav.Link>
                         </Nav>
                     </Navbar.Collapse>
@@ -106,7 +119,7 @@ export const PrincipalScreen = () => {
                 <>
                     {
                         (page == 'inicio' && userData?.rol == "admin") &&
-                        <InicioScreen /> 
+                        <InicioScreen />
                     }
                     {
                         (page == 'franquicia') &&

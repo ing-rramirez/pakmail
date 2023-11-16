@@ -52,7 +52,7 @@ export const startLogout = () => {
         localStorage.removeItem('idRol')
         localStorage.removeItem('idUser')
         localStorage.removeItem('userProps')
-        //localStorage.removeItem('selectedClient')
+        localStorage.removeItem('selectedClient')
         tokenSubject.next(null)
         dispatch(logout());
     }
