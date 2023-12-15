@@ -118,7 +118,7 @@ export const PrincipalScreen = () => {
                 !reloading &&
                 <>
                     {
-                        (page == 'inicio' && userData?.rol == "admin") &&
+                        (page == 'inicio' && userData?.rol == "admin" && true && true) &&
                         <InicioScreen />
                     }
                     {
