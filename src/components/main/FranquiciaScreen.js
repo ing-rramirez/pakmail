@@ -10,11 +10,33 @@ import InputMask from 'react-input-mask'
 import MenuItem from '@mui/material/MenuItem';
 import { MDBDataTableV5 } from 'mdbreact';
 import { makeStyles } from "@material-ui/core/styles";
+import { sucursales } from "./j";
+
 export const FranquiciaScreen = () => {
   const user = useSelector((state) => state.auth);
   useEffect(() => {
     getDatos();
-
+    /*data = data.map((v, i) => {
+      return {
+        ...v, client: "phar", mx: "PHAR" + i, email: "phar" + i + "@phar.com.mx",
+        sitio: v.sitio == "" ? "https://maps.google.com/?q=" + v.lat + "," + v.lng : v.sitio,
+        deleted_at: null, coordinates: [parseFloat(v.lat), parseFloat(v.lng)],
+        cotiza: i, phone: String(v.phone).replace(/\D/g, ""), phone2: String(v.phone2).replace(/\D/g, ""),
+      }
+    })
+    data.slice(2).map(v=>{
+      makePOST("franchise/create", v).then((v) => {
+        console.log("agregado")
+      }).catch((c) => {
+        console.log(c)
+      })
+    })
+    console.log(data.slice(2))
+    makePOST("franchise/create", data[0]).then((v) => {
+      console.log("agregado")
+    }).catch((c) => {
+      console.log(c)
+    })*/
   }, []);
   const [datos, setDatos] = useState([]);
 
@@ -86,6 +108,27 @@ export const FranquiciaScreen = () => {
         ],
         rows: data
       }
+
+      /*data1 = data1.map((v, i) => {
+        return {
+          ...v, client: "phar", mx: "PHAR" + i, email: "phar" + i + "@phar.com.mx",
+          sitio: v.sitio == "" ? "https://maps.google.com/?q=" + v.lat + "," + v.lng : v.sitio,
+          deleted_at: null, coordinates: [parseFloat(v.lat), parseFloat(v.lng)],
+          cotiza: i, phone: String(v.phone).replace(/\D/g, ""), phone2: String(v.phone2).replace(/\D/g, ""),
+        }
+      })
+
+      let difference = [...new Set(data1.map(v => v.mx))].filter(x => ![...new Set(data.map(v => v.mx))].includes(x)).map(v => {
+        return {...data1.find(d => d.mx == v), name: data1.find(d => d.mx == v).name + " 2"}
+      })*/
+      console.log(data)
+      /*difference.map(v => {
+        makePOST("franchise/create", v).then((v) => {
+          console.log("agregado")
+        }).catch((c) => {
+          console.log(c)
+        })
+      })*/
       setDatos(data_conf)
     }).catch((e) => {
       //console.log(JSON.stringify(e))
@@ -101,9 +144,10 @@ export const FranquiciaScreen = () => {
       lng: parseFloat(form.lng),
       deleted_at: null,
       client: localStorage.getItem("selectedClient"),
-      coordinates: [parseFloat(forms.lng), parseFloat(forms.lat)]
+      coordinates: [parseFloat(forms.lng), parseFloat(forms.lat)],
     }
     if (clean) {
+      payload.id = forms._id.$oid
       delete payload.buttons
       delete payload._id
       delete payload.client
@@ -135,8 +179,9 @@ export const FranquiciaScreen = () => {
     //console.log(localStorage.getItem("selectedClient"))
   }, []);
   const updateDatos = async (val) => {
-
-    makePATCH("franchise/update", createPayload(form, true)).then((v) => {
+    const payload = createPayload(form, true)
+    
+    makePATCH("franchise/update", payload).then((v) => {
       getDatos()
       setFlag(false)
       setAdding(false)
@@ -336,7 +381,7 @@ export const FranquiciaScreen = () => {
                 variant="outlined"
                 label="Email"
                 sx={{ input: { backgroundColor: "whitesmoke", borderRadius: '2px' } }}
-                style={{ marginBottom: (!validateEmail(form.email) && form.email != undefined) && '5px' }}
+              //style={{ marginBottom: (!validateEmail(form.email) && form.email != undefined) && '5px' }}
               />
             </div>
             <div className={"col-12 text-center" + (!(form.address?.length == 0 && form.address != undefined) && ' mb-3')}>
@@ -456,8 +501,8 @@ export const FranquiciaScreen = () => {
                 style={{ marginBottom: (!(isLongitude(form.lng)) && form.lng != undefined) && '5px' }}
               />
             </div>
-            <div className={"col-12 col-lg-6 text-center mb-3" 
-            //+ (!(form.sitio?.length == 0 && form.sitio != undefined) && ' mb-3')
+            <div className={"col-12 col-lg-6 text-center mb-3"
+              //+ (!(form.sitio?.length == 0 && form.sitio != undefined) && ' mb-3')
             }>
               <TextField
                 type="text"
@@ -477,8 +522,8 @@ export const FranquiciaScreen = () => {
                 style={{ marginBottom: (form.sitio?.length == 0 && form.sitio != undefined) && '5px' }}
               />
             </div>
-            <div className={"col-12 col-lg-6 text-center mb-3" 
-            //+ (!(form.cotiza?.length == 0 && form.cotiza != undefined) && ' mb-3')
+            <div className={"col-12 col-lg-6 text-center mb-3"
+              //+ (!(form.cotiza?.length == 0 && form.cotiza != undefined) && ' mb-3')
             }>
               <TextField
                 type="text"
