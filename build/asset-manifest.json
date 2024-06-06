@@ -1,15 +1,15 @@
 {
   "files": {
     "main.css": "/static/css/main.8a445f41.css",
-    "main.js": "/static/js/main.15e11baa.js",
+    "main.js": "/static/js/main.8b06b580.js",
     "static/media/adn_logo_transp.png": "/static/media/adn_logo_transp.8f9078bc38b228dce777.png",
     "static/media/logo1.png": "/static/media/logo1.608fe4a45afe06c49e7c.png",
     "index.html": "/index.html",
     "main.8a445f41.css.map": "/static/css/main.8a445f41.css.map",
-    "main.15e11baa.js.map": "/static/js/main.15e11baa.js.map"
+    "main.8b06b580.js.map": "/static/js/main.8b06b580.js.map"
   },
   "entrypoints": [
     "static/css/main.8a445f41.css",
-    "static/js/main.15e11baa.js"
+    "static/js/main.8b06b580.js"
   ]
 }

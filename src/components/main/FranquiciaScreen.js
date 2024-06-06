@@ -180,7 +180,7 @@ export const FranquiciaScreen = () => {
   }, []);
   const updateDatos = async (val) => {
     const payload = createPayload(form, true)
-    
+
     makePATCH("franchise/update", payload).then((v) => {
       getDatos()
       setFlag(false)
@@ -197,7 +197,7 @@ export const FranquiciaScreen = () => {
     Swal.fire("Atención", "¿Estás seguro que quieres eliminar los registros seleccionados? " + val.name, "warning")
       .then((result) => {
         if (result.isConfirmed) {
-          makeDELETE("franchise/delete", { mx: val.mx }).then((v) => {
+          makeDELETE("franchise/delete", { id: val._id.$oid }).then((v) => {
             getDatos()
             Swal.fire("Éxito!", "Borrado completado", "success")
           }).catch((c) => {
